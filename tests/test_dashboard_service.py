@@ -227,7 +227,7 @@ def test_hermes_audit_entries_merge_newest_first_and_cap_at_500(tmp_path):
     assert merged[0]["id"] == "bridge"
     assert merged[1]["id"] == "hermes:h500"
     assert "hermes:h0" not in {entry["id"] for entry in merged}
-    assert len(merged[1]["text"]) == 500
+    assert len(merged[1]["text"]) == 600
 
 
 def test_merge_task_activity_dedupes_same_row_id_by_latest_update():

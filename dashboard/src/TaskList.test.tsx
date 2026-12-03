@@ -140,6 +140,21 @@ describe("TaskList", () => {
     expect(screen.queryByText("to")).not.toBeInTheDocument();
   });
 
+  it.each(["pong", ""])("opens task details for short or empty text: %s", (text) => {
+    render(<TaskList tasks={[{
+      id: "task-short", agent: "planner", kind: "send_message", state: "completed",
+      text, created_at: 1, updated_at: 1,
+    }]} />);
+
+    if (!text) expect(screen.getByText("No details yet")).toBeInTheDocument();
+    const button = screen.getByRole("button", { name: "View full task details for task-short" });
+    expect(button).toHaveTextContent("view details");
+    fireEvent.click(button);
+    const dialog = screen.getByRole("dialog", { name: "Task task-short details" });
+    expect(dialog).toHaveTextContent("Task ID");
+    expect(dialog).toHaveTextContent("task-short");
+  });
+
   it("shows every task field in the detail dialog and closes on an outside click", () => {
     const text = "A long task detail ".repeat(20);
     render(<TaskList tasks={[{

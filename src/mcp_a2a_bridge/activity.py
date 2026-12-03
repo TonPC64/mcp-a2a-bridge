@@ -14,7 +14,7 @@ from typing import Any
 from mcp_a2a_bridge.snapshots import SnapshotSubscribers
 from mcp_a2a_bridge.activity_store import SQLiteActivityStore
 
-TEXT_PREVIEW_LIMIT = 500
+TEXT_PREVIEW_LIMIT = 4000
 STORE_RETRY_COOLDOWN = 30.0
 
 

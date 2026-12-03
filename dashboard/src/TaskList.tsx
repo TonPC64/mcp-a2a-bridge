@@ -111,7 +111,8 @@ export function TaskList({ tasks }: { tasks: TaskActivity[] }) {
           return <tr className="task-row" key={task.id}>
             <th className="task-log" scope="row">
               <code title={task.id} aria-label={`Full task ID: ${task.id}`}>{task.id.slice(0, 8)}</code>
-              {detail ? <><span className="task-text">{preview}</span>{hasMoreDetail && <button type="button" className="detail-trigger" aria-label={`View full task details for ${task.id}`} onClick={() => setSelectedTask(task)}>… view more</button>}</> : <span className="muted">No details yet</span>}
+              {detail ? <span className="task-text">{preview}</span> : <span className="muted">No details yet</span>}
+              <button type="button" className="detail-trigger" aria-label={`View full task details for ${task.id}`} onClick={() => setSelectedTask(task)}>{hasMoreDetail ? "… view more" : "view details"}</button>
             </th>
             <td className="task-meta" data-label="Metadata">
               <div className="task-status"><span className={`badge badge-${task.state}`}>{task.state}</span></div>

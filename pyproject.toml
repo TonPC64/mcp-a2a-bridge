@@ -1,13 +1,30 @@
 [project]
-name = "mcp-a2a-bridge"
+name = "a2a-mcp-bridge"
 version = "0.1.0"
 description = "MCP server that lets coding agents call remote A2A agents"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "TonPC64" }]
+keywords = ["mcp", "a2a", "agent2agent", "model-context-protocol", "agents"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Operating System :: OS Independent",
+]
 requires-python = ">=3.11"
 dependencies = [
     "mcp>=2.0.0,<3",
     "a2a-sdk[http-server]>=1.1,<2",
     "httpx>=0.28.1",
 ]
+
+[project.urls]
+Homepage = "https://github.com/TonPC64/mcp-a2a-bridge"
+Repository = "https://github.com/TonPC64/mcp-a2a-bridge"
+Issues = "https://github.com/TonPC64/mcp-a2a-bridge/issues"
 
 [project.scripts]
 mcp-a2a-bridge = "mcp_a2a_bridge.server:main"
@@ -27,8 +44,12 @@ dev = [
 ]
 
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.sdist]
+artifacts = ["dashboard/dist"]
+exclude = ["dashboard/node_modules", ".github", ".worktrees", ".superpowers"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/mcp_a2a_bridge"]

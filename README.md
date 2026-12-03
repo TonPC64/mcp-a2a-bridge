@@ -40,6 +40,22 @@ Both profiles need Python 3.11 or later and [`uv`](https://docs.astral.sh/uv/).
 The optional dashboard frontend requires Node.js 24.15 or later; CI uses the
 latest Node.js 24 release.
 
+### Install from PyPI
+
+The PyPI distribution is named `a2a-mcp-bridge`, while the commands keep the `mcp-a2a-bridge` name.
+
+```bash
+uvx --from a2a-mcp-bridge mcp-a2a-bridge
+uv tool install a2a-mcp-bridge
+claude mcp add a2a -- uvx --from a2a-mcp-bridge mcp-a2a-bridge
+```
+
+The dashboard needs the extra:
+
+```bash
+uvx --from 'a2a-mcp-bridge[dashboard]' mcp-a2a-bridge-dashboard
+```
+
 ### MCP only
 
 Install and run the MCP bridge only. This does not require Node.js/npm or a

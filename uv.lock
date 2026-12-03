@@ -8,6 +8,44 @@ resolution-markers = [
 ]
 
 [[package]]
+name = "a2a-mcp-bridge"
+version = "0.1.0"
+source = { editable = "." }
+dependencies = [
+    { name = "a2a-sdk", extra = ["http-server"] },
+    { name = "httpx" },
+    { name = "mcp" },
+]
+
+[package.optional-dependencies]
+dashboard = [
+    { name = "fastapi" },
+    { name = "uvicorn" },
+]
+dev = [
+    { name = "a2a-sdk", extra = ["http-server"] },
+    { name = "fastapi" },
+    { name = "pytest" },
+    { name = "pytest-asyncio" },
+    { name = "uvicorn" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "a2a-sdk", extras = ["http-server"], specifier = ">=1.1,<2" },
+    { name = "a2a-sdk", extras = ["http-server"], marker = "extra == 'dev'", specifier = ">=1.1,<2" },
+    { name = "fastapi", marker = "extra == 'dashboard'", specifier = ">=0.115" },
+    { name = "fastapi", marker = "extra == 'dev'", specifier = ">=0.115" },
+    { name = "httpx", specifier = ">=0.28.1" },
+    { name = "mcp", specifier = ">=2.0.0,<3" },
+    { name = "pytest", marker = "extra == 'dev'", specifier = ">=8" },
+    { name = "pytest-asyncio", marker = "extra == 'dev'", specifier = ">=0.24" },
+    { name = "uvicorn", marker = "extra == 'dashboard'", specifier = ">=0.30" },
+    { name = "uvicorn", marker = "extra == 'dev'", specifier = ">=0.30" },
+]
+provides-extras = ["dashboard", "dev"]
+
+[[package]]
 name = "a2a-sdk"
 version = "1.1.2"
 source = { registry = "https://pypi.org/simple" }
@@ -638,44 +676,6 @@ sdist = { url = "https://files.pythonhosted.org/packages/74/33/32d4dff2c95bb5d89
 wheels = [
     { url = "https://files.pythonhosted.org/packages/67/72/7d7897418912c1d12e87556630dfb7bf0eac71160e9bef8b447960804ee3/mcp-2.0.0-py3-none-any.whl", hash = "sha256:1cb4c75d2d2c7b8c1d756355e5d82a39f2822cc7f13e22a2051d7ca3592349d6", size = 349980, upload-time = "2026-07-28T13:45:28.853Z" },
 ]
-
-[[package]]
-name = "mcp-a2a-bridge"
-version = "0.1.0"
-source = { editable = "." }
-dependencies = [
-    { name = "a2a-sdk", extra = ["http-server"] },
-    { name = "httpx" },
-    { name = "mcp" },
-]
-
-[package.optional-dependencies]
-dashboard = [
-    { name = "fastapi" },
-    { name = "uvicorn" },
-]
-dev = [
-    { name = "a2a-sdk", extra = ["http-server"] },
-    { name = "fastapi" },
-    { name = "pytest" },
-    { name = "pytest-asyncio" },
-    { name = "uvicorn" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "a2a-sdk", extras = ["http-server"], specifier = ">=1.1,<2" },
-    { name = "a2a-sdk", extras = ["http-server"], marker = "extra == 'dev'", specifier = ">=1.1,<2" },
-    { name = "fastapi", marker = "extra == 'dashboard'", specifier = ">=0.115" },
-    { name = "fastapi", marker = "extra == 'dev'", specifier = ">=0.115" },
-    { name = "httpx", specifier = ">=0.28.1" },
-    { name = "mcp", specifier = ">=2.0.0,<3" },
-    { name = "pytest", marker = "extra == 'dev'", specifier = ">=8" },
-    { name = "pytest-asyncio", marker = "extra == 'dev'", specifier = ">=0.24" },
-    { name = "uvicorn", marker = "extra == 'dashboard'", specifier = ">=0.30" },
-    { name = "uvicorn", marker = "extra == 'dev'", specifier = ">=0.30" },
-]
-provides-extras = ["dashboard", "dev"]
 
 [[package]]
 name = "mcp-types"

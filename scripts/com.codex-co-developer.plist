@@ -14,6 +14,10 @@
   </array>
   <key>WorkingDirectory</key>
   <string>/Users/chanwit/WorkSpace/mcp-a2a-bridge</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>A2A_BRIDGE_DASHBOARD</key><string>1</string>
+  </dict>
   <key>RunAtLoad</key>
   <true/>
   <key>KeepAlive</key>

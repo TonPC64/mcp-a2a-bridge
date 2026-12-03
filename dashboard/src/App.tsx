@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { ActivityOverview } from "./ActivityOverview";
 import { AgentList, type Agent } from "./AgentList";
 import { mockAgents, mockTasks } from "./mockDashboardData";
 import { TaskList, type TaskActivity } from "./TaskList";
@@ -41,6 +42,16 @@ export default function App() {
         </div>
         {agents.error && <p className="error" role="alert">{agents.error}</p>}
         {agentsLoading ? <p className="loading-state" role="status" aria-label="Loading agents">Loading agents<span aria-hidden="true">…</span></p> : agents.data && <AgentList agents={agents.data.agents} tasks={tasks.data?.tasks} />}
+      </section>
+
+      <section className="glass-panel" aria-labelledby="overview-heading" aria-busy={tasksLoading}>
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">Recent activity</p>
+            <h2 id="overview-heading">Activity overview</h2>
+          </div>
+        </div>
+        {tasksLoading ? <p className="loading-state" role="status" aria-label="Loading activity overview">Loading activity overview<span aria-hidden="true">…</span></p> : tasks.data ? <ActivityOverview tasks={tasks.data.tasks} /> : <p className="muted">Activity overview unavailable.</p>}
       </section>
 
       <section className="glass-panel" aria-labelledby="tasks-heading" aria-busy={tasksLoading}>

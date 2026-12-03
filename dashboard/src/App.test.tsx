@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
 
@@ -23,6 +23,7 @@ class MockEventSource {
 
 describe("App", () => {
   afterEach(() => {
+    vi.useRealTimers();
     vi.unstubAllEnvs();
     vi.unstubAllGlobals();
     MockEventSource.instances = [];
@@ -57,6 +58,73 @@ describe("App", () => {
     expect(screen.getByRole("heading", { name: "Release coordinator" })).toBeInTheDocument();
     expect(screen.getByText("Mock data")).toBeInTheDocument();
     expect(MockEventSource.instances).toHaveLength(0);
+  });
+
+  it("filters task creation by local date and grouping, and updates status counts", async () => {
+    vi.stubGlobal("EventSource", MockEventSource);
+    render(<App />);
+
+    await act(async () => {
+      MockEventSource.instances[1].emit("tasks", JSON.stringify({ tasks: [
+        { id: "t1", agent: "planner", kind: "send_message", state: "working", text: "one", created_at: new Date(2026, 2, 2, 12).getTime() / 1000, updated_at: 0 },
+        { id: "t2", agent: "planner", kind: "send_message", state: "completed", text: "two", created_at: new Date(2026, 2, 3, 12).getTime() / 1000, updated_at: 0 },
+        { id: "t3", agent: "planner", kind: "send_message", state: "working", text: "three", created_at: new Date(2026, 3, 1, 12).getTime() / 1000, updated_at: 0 },
+      ] }));
+    });
+
+    const overview = screen.getByRole("region", { name: "Activity overview" });
+    const history = screen.getByRole("region", { name: "Task activity" });
+    expect(overview.compareDocumentPosition(history) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("From"), { target: { value: "2026-03-02T12:00" } });
+    fireEvent.change(screen.getByLabelText("To"), { target: { value: "2026-04-01T11:59" } });
+    let bars = within(screen.getByRole("list", { name: "Tasks created by day" })).getAllByRole("listitem");
+    expect(bars).toHaveLength(31);
+    expect(overview.querySelector(".activity-chart polyline")).toBeInTheDocument();
+    expect(bars[0].querySelector(".activity-point")).toBeInTheDocument();
+    expect(bars[0]).toHaveAccessibleName(/1 task$/);
+    expect(bars[1]).toHaveAccessibleName(/1 task$/);
+    expect(bars[30]).toHaveAccessibleName(/0 tasks$/);
+    fireEvent.change(screen.getByLabelText("Group by"), { target: { value: "week" } });
+    bars = within(screen.getByRole("list", { name: "Tasks created by week" })).getAllByRole("listitem");
+    expect(bars[0]).toHaveAccessibleName(/2 tasks$/);
+    fireEvent.change(screen.getByLabelText("Group by"), { target: { value: "month" } });
+    bars = within(screen.getByRole("list", { name: "Tasks created by month" })).getAllByRole("listitem");
+    expect(bars).toHaveLength(2);
+    expect(bars[0]).toHaveAccessibleName(/2 tasks$/);
+    expect(bars[1]).toHaveAccessibleName(/0 tasks$/);
+    expect(within(overview).getByText("working").nextElementSibling).toHaveTextContent("2");
+    expect(within(overview).getByText("completed").nextElementSibling).toHaveTextContent("1");
+
+    await act(async () => {
+      MockEventSource.instances[1].emit("tasks", JSON.stringify({ tasks: [] }));
+    });
+    expect(within(overview).getByText("No task activity yet.")).toBeInTheDocument();
+    expect(bars[0]).toHaveAccessibleName(/0 tasks$/);
+    fireEvent.change(screen.getByLabelText("To"), { target: { value: "2026-03-01T00:00" } });
+    expect(within(overview).getByText(/Choose a valid date range/)).toBeInTheDocument();
+  });
+
+  it("applies period presets and switches to custom for manually edited dates", () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2026, 2, 31, 12, 30));
+    vi.stubEnv("VITE_USE_MOCK_DATA", "true");
+    render(<App />);
+
+    const period = screen.getByLabelText("Period");
+    const from = screen.getByLabelText("From");
+    const to = screen.getByLabelText("To");
+    expect(period).toHaveValue("7d");
+    expect(from).toHaveValue("2026-03-24T12:30");
+    expect(to).toHaveValue("2026-03-31T12:30");
+
+    fireEvent.change(period, { target: { value: "1d" } });
+    expect(from).toHaveValue("2026-03-30T12:30");
+    fireEvent.change(period, { target: { value: "1m" } });
+    expect(from).toHaveValue("2026-02-28T12:30");
+    fireEvent.change(period, { target: { value: "this-month" } });
+    expect(from).toHaveValue("2026-03-01T00:00");
+    fireEvent.change(from, { target: { value: "2026-03-02T00:00" } });
+    expect(period).toHaveValue("custom");
   });
 
   it("updates each agent's task count when a task snapshot changes", async () => {

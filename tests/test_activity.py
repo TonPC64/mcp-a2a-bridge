@@ -149,13 +149,17 @@ async def test_record_writes_through_to_store_when_configured(tmp_path):
     store = SQLiteActivityStore(tmp_path / "activity.sqlite3")
     log = ActivityLog(store=store)
 
-    await log.record(
-        task_id="t1", agent="planner", kind="send_message", state="working", text="hi"
+    subscriber = log.subscribe()
+    entry = await log.record(
+        task_id="t1", agent="planner", kind="send_message", state="working", text="hi",
+        source="claude",
     )
 
     stored = store.get("t1")
     assert stored is not None
     assert stored["agent"] == "planner"
+    assert entry.source == stored["source"] == "claude"
+    assert subscriber.get(timeout=1)["tasks"][0]["source"] == "claude"
     assert stored["state"] == "working"
     assert stored["text"] == "hi"
 

@@ -53,3 +53,25 @@ def test_writer_uses_remote_for_an_unknown_context_peer(tmp_path):
     writer = ActivityWriter("copilot", store=SQLiteActivityStore(tmp_path / "activity.sqlite3"))
 
     assert writer.source_for(SimpleNamespace(call_context=SimpleNamespace())) == "remote"
+
+
+def test_writer_prefers_authenticated_user_then_header_then_default(monkeypatch, tmp_path):
+    monkeypatch.setenv("A2A_BRIDGE_ACTIVITY_SOURCE", "fallback")
+    writer = ActivityWriter("copilot", store=SQLiteActivityStore(tmp_path / "activity.sqlite3"))
+    user = SimpleNamespace(is_authenticated=False, user_name="verified")
+    call_context = SimpleNamespace(user=user, state={"headers": {"x-a2a-source": " claude "}})
+    context = SimpleNamespace(call_context=call_context)
+
+    assert writer.source_for(context) == "claude"
+    user.is_authenticated = True
+    assert writer.source_for(context) == "verified"
+    user.is_authenticated = False
+    for value in (None, "", "   ", 42):
+        call_context.state["headers"]["x-a2a-source"] = value
+        assert writer.source_for(context) == "fallback"
+    call_context.state = {}
+    assert writer.source_for(context) == "fallback"
+    call_context.state = {"headers": {"x-a2a-source": "x" * 300}}
+    assert writer.source_for(context) == "x" * 256
+    del call_context.user
+    assert writer.source_for(context) == "x" * 256

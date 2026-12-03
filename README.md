@@ -238,6 +238,7 @@ A2A_BRIDGE_DASHBOARD=1 uv run --directory /absolute/path/to/mcp-a2a-bridge mcp-a
 
 Bridge processes without that flag keep activity in memory and do not appear
 in the shared dashboard. The dashboard can start before or after them.
+Each MCP host (Claude, Hermes, Codex) can set `A2A_BRIDGE_CLIENT_NAME` to its own name.
 
 | Environment variable | Default | Purpose |
 |---|---|---|
@@ -245,6 +246,7 @@ in the shared dashboard. The dashboard can start before or after them.
 | `A2A_BRIDGE_DASHBOARD` | unset (off) | Set to `1` to persist this bridge process's activity |
 | `A2A_BRIDGE_ACTIVITY_DB` | `~/.config/a2a-bridge/activity.sqlite3` | Shared SQLite activity database |
 | `A2A_BRIDGE_ACTIVITY_SOURCE` | `remote` | Source label for activity written by compatible processes |
+| `A2A_BRIDGE_CLIENT_NAME` | `mcp-a2a-bridge` | Label this bridge sends as X-A2A-Source and records as the source of its own activity. |
 | `A2A_BRIDGE_DASHBOARD_HOST` | `127.0.0.1` | Dashboard bind address |
 | `A2A_BRIDGE_DASHBOARD_PORT` | `9100` | Dashboard port |
 | `A2A_BRIDGE_DASHBOARD_TOKEN` | unset (off) | Optional bearer token that protects the dashboard and API |

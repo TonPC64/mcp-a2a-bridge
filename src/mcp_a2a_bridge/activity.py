@@ -67,6 +67,7 @@ class ActivityLog:
         state: str,
         text: str,
         replaces_task_id: str | None = None,
+        source: str = "",
     ) -> TaskActivity:
         with self._lock:
             key = task_id or uuid.uuid4().hex
@@ -95,6 +96,7 @@ class ActivityLog:
                 text=preview,
                 created_at=created_at,
                 updated_at=now,
+                source=source,
             )
             self._entries[key] = entry
             if self._store is not None and now >= self._store_paused_until:
@@ -103,6 +105,7 @@ class ActivityLog:
                         {
                             "id": entry.id,
                             "agent": entry.agent,
+                            "source": entry.source,
                             "kind": entry.kind,
                             "state": entry.state,
                             "text": entry.text,

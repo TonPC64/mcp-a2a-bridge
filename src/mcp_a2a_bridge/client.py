@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import os
 from collections.abc import AsyncIterator, Awaitable, Callable
 from dataclasses import dataclass
 
@@ -246,7 +247,11 @@ async def consume_stream(
 
 
 def _http_client(entry: AgentEntry) -> httpx.AsyncClient:
-    return httpx.AsyncClient(headers=entry.headers, timeout=None)
+    headers = httpx.Headers(
+        {"X-A2A-Source": os.environ.get("A2A_BRIDGE_CLIENT_NAME", "mcp-a2a-bridge").strip() or "mcp-a2a-bridge"}
+    )
+    headers.update(entry.headers)
+    return httpx.AsyncClient(headers=headers, timeout=None)
 
 
 def _build_client(http_client: httpx.AsyncClient, card: AgentCard):

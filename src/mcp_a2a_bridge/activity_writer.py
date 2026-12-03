@@ -32,11 +32,14 @@ class ActivityWriter:
         self._failure_reported = False
 
     def source_for(self, context: Any) -> str:
-        """Use a verified authenticated name only; anonymous peers are remote."""
+        """Prefer an authenticated name, then the caller's source label."""
         try:
-            user = context.call_context.user
-            if user.is_authenticated:
+            user = getattr(context.call_context, "user", None)
+            if getattr(user, "is_authenticated", False):
                 return _bounded(user.user_name, self.default_source)
+            source = context.call_context.state.get("headers", {}).get("x-a2a-source")
+            if isinstance(source, str) and source:
+                return _bounded(source, self.default_source)
         except Exception:
             pass
         return self.default_source

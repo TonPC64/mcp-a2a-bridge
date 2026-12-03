@@ -5,6 +5,7 @@ import pytest
 from a2a.types import AgentCard
 
 from mcp_a2a_bridge import client as client_module
+from mcp_a2a_bridge import server as server_module
 from mcp_a2a_bridge.activity import ActivityLog
 from mcp_a2a_bridge.client import A2AResult
 from mcp_a2a_bridge.config import AgentEntry, Registry
@@ -98,6 +99,7 @@ async def test_send_message_records_into_activity_log(monkeypatch):
         )
 
     monkeypatch.setattr(client_module, "send_message", fake_send_message)
+    monkeypatch.setattr(server_module, "CLIENT_NAME", "claude")
 
     activity = ActivityLog()
     server = build_server(fake_registry(planner="http://x"), activity=activity)
@@ -108,6 +110,7 @@ async def test_send_message_records_into_activity_log(monkeypatch):
     assert len(entries) == 1
     assert entries[0].id
     assert entries[0].agent == "planner"
+    assert entries[0].source == "claude"
     assert entries[0].kind == "send_message"
     assert entries[0].state == "completed"
     assert entries[0].text == "done"

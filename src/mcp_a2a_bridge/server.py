@@ -18,6 +18,7 @@ from mcp_a2a_bridge.activity_store import SQLiteActivityStore, resolve_activity_
 from mcp_a2a_bridge.config import ConfigError, load_registry, resolve_config_path
 from mcp_a2a_bridge.registry import AgentRegistry, resolved_agent_summary
 
+CLIENT_NAME = os.environ.get("A2A_BRIDGE_CLIENT_NAME", "mcp-a2a-bridge").strip() or "mcp-a2a-bridge"
 INSTRUCTIONS = (
     "Call remote A2A (Agent2Agent) agents. Start with a2a_list_agents to see "
     "which agents exist and what they can do. Use a2a_send_message to ask one "
@@ -103,6 +104,7 @@ def build_server(registry: AgentRegistry, activity: ActivityLog | None = None) -
         await activity.record(
             task_id=activity_task_id,
             agent=agent,
+            source=CLIENT_NAME,
             kind="send_message",
             state="working",
             text="Dispatched to agent.",
@@ -114,6 +116,7 @@ def build_server(registry: AgentRegistry, activity: ActivityLog | None = None) -
             await activity.record(
                 task_id=activity_task_id,
                 agent=agent,
+                source=CLIENT_NAME,
                 kind="send_message",
                 state="working" if result.state == "submitted" else result.state,
                 text=result.text,
@@ -140,6 +143,7 @@ def build_server(registry: AgentRegistry, activity: ActivityLog | None = None) -
             await activity.record(
                 task_id=activity_task_id,
                 agent=agent,
+                source=CLIENT_NAME,
                 kind="send_message",
                 state="failed",
                 text=str(exc),
@@ -149,6 +153,7 @@ def build_server(registry: AgentRegistry, activity: ActivityLog | None = None) -
         await activity.record(
             task_id=activity_task_id,
             agent=agent,
+            source=CLIENT_NAME,
             kind="send_message",
             state=result.state,
             text=result.text,
@@ -169,6 +174,7 @@ def build_server(registry: AgentRegistry, activity: ActivityLog | None = None) -
         await activity.record(
             task_id=result.task_id or task_id,
             agent=agent,
+            source=CLIENT_NAME,
             kind="get_task",
             state=result.state,
             text=result.text,
@@ -184,6 +190,7 @@ def build_server(registry: AgentRegistry, activity: ActivityLog | None = None) -
         await activity.record(
             task_id=result.task_id or task_id,
             agent=agent,
+            source=CLIENT_NAME,
             kind="cancel_task",
             state=result.state,
             text=result.text,

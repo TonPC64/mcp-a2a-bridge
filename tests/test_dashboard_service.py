@@ -333,3 +333,54 @@ async def test_poll_task_merges_real_temp_hermes_audit_into_api_output(tmp_path)
     assert entries[0].state == "recorded"
     assert subscriber.get(timeout=1)["tasks"][0]["id"] == "hermes:task-test"
     activity.unsubscribe(subscriber)
+
+
+async def test_poll_task_reloads_registry_when_agents_json_changes(tmp_path):
+    from a2a.types import AgentCapabilities, AgentCard, AgentInterface
+    from mcp_a2a_bridge.config import AgentEntry, load_registry, save_agent
+    from mcp_a2a_bridge.registry import AgentRegistry
+
+    config_path = tmp_path / "agents.json"
+    config_path.write_text(json.dumps({"agents": {}}))
+
+    async def fake_fetch_card(entry: AgentEntry) -> AgentCard:
+        return AgentCard(
+            name=entry.name,
+            description=f"{entry.name} agent",
+            version="1.0.0",
+            supported_interfaces=[
+                AgentInterface(
+                    protocol_binding="JSONRPC",
+                    protocol_version="1.0",
+                    url=f"{entry.url}/",
+                )
+            ],
+            default_input_modes=["text/plain"],
+            default_output_modes=["text/plain"],
+            capabilities=AgentCapabilities(streaming=False),
+            skills=[],
+        )
+
+    registry = AgentRegistry(load_registry(config_path), fetch_card=fake_fetch_card)
+    aliases: dict[str, str] = {}
+    activity = ActivityLog()
+    poll_once = build_poll_task(
+        SQLiteActivityStoreStub(),
+        activity,
+        hermes_audit_path=tmp_path / "missing.jsonl",
+        agent_aliases=aliases,
+        registry=registry,
+        config_path=config_path,
+    )
+
+    subscriber = registry.subscribe()
+    await poll_once()
+    assert subscriber.empty()
+
+    save_agent(config_path, AgentEntry(name="agy_co_dev", url="http://127.0.0.1:9014", headers={}))
+    await poll_once()
+
+    snapshot = subscriber.get(timeout=1)
+    assert [agent["name"] for agent in snapshot["agents"]] == ["agy_co_dev"]
+    assert aliases == {"http://127.0.0.1:9014": "agy_co_dev"}
+    registry.unsubscribe(subscriber)

@@ -171,6 +171,23 @@ class AgentRegistry:
         self._subscribers.publish(snapshot)
         return resolved
 
+    def reload(self, new_registry: Registry) -> bool:
+        """Replace the configured agents when the registry file changes."""
+        with self._lock:
+            if new_registry.agents == self._registry.agents:
+                return False
+            previous = self._registry.agents
+            self._registry = new_registry
+            for name, card_entry in list(self._cards.items()):
+                del card_entry
+                if previous.get(name) != new_registry.agents.get(name):
+                    self._cards.pop(name, None)
+                    self._summaries.pop(name, None)
+            for name in list(self._summaries):
+                if name not in new_registry.agents:
+                    self._summaries.pop(name, None)
+            return True
+
     def clear_cache(self) -> None:
         with self._lock:
             self._cards.clear()

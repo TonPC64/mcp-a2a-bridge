@@ -51,6 +51,8 @@ def build_poll_task(
     interval_s: float = DEFAULT_POLL_INTERVAL_S,
     hermes_audit_path: Path | None = None,
     agent_aliases: dict[str, str] | None = None,
+    registry: AgentRegistry | None = None,
+    config_path: Path | None = None,
 ) -> Callable[[], Awaitable[None]]:
     """Return a coroutine that does ONE poll-diff-publish cycle.
 
@@ -59,10 +61,11 @@ def build_poll_task(
     tests call ``poll_once()`` directly without the sleep.
     """
     last_snapshot: dict | None = None
+    last_config_mtime_ns: int | None = None
     hermes_audit_path = hermes_audit_path or resolve_hermes_audit_path()
 
     async def poll_once() -> None:
-        nonlocal last_snapshot
+        nonlocal last_snapshot, last_config_mtime_ns
         # The whole cycle -- store.list(), TaskActivity construction, and the
         # replace_all publish -- is one unit of work. Per the spec, any poll
         # failure (not just a store.list() failure) must be caught, logged,
@@ -70,6 +73,21 @@ def build_poll_task(
         # BaseException (not Exception) in Python 3.8+, so it still
         # propagates for shutdown and is not swallowed here.
         try:
+            if registry is not None and config_path is not None:
+                try:
+                    mtime_ns: int | None = config_path.stat().st_mtime_ns
+                except FileNotFoundError:
+                    mtime_ns = None
+                if mtime_ns != last_config_mtime_ns:
+                    last_config_mtime_ns = mtime_ns
+                    if registry.reload(load_registry(config_path)):
+                        if agent_aliases is not None:
+                            agent_aliases.clear()
+                            agent_aliases.update(
+                                {registry.entry(name).url: name for name in registry.names()}
+                            )
+                        await registry.resolve_all()
+
             rows = merge_task_activity(
                 store.list(), list_hermes_audit_entries(hermes_audit_path, agent_aliases)
             )
@@ -133,8 +151,9 @@ async def _run_poll_loop(
 
 
 def main() -> None:
+    config_path = resolve_config_path()
     try:
-        registry = AgentRegistry(load_registry(resolve_config_path()))
+        registry = AgentRegistry(load_registry(config_path))
     except ConfigError as exc:
         print(f"mcp-a2a-bridge-dashboard: {exc}", file=sys.stderr)
         raise SystemExit(1) from exc
@@ -154,6 +173,8 @@ def main() -> None:
             activity,
             hermes_audit_path=resolve_hermes_audit_path(),
             agent_aliases=aliases,
+            registry=registry,
+            config_path=config_path,
         )
         server = uvicorn.Server(uvicorn.Config(app, host=host, port=port, log_level="info"))
         await asyncio.gather(

@@ -1,6 +1,6 @@
 [project]
 name = "a2a-mcp-bridge"
-version = "0.1.0"
+version = "0.1.1"
 description = "MCP server that lets coding agents call remote A2A agents"
 readme = "README.md"
 license = "MIT"

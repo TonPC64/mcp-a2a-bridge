@@ -41,6 +41,8 @@ PR_URL_PATTERN = re.compile(
 )
 _claude_path = shutil.which("claude") or str(Path.home() / ".local" / "bin" / "claude")
 CLAUDE_BIN = str(Path(_claude_path).expanduser().resolve())
+CLAUDE_MODEL = "claude-opus-5-5[1m]"  # [1m] = 1M-token context window
+CLAUDE_EFFORT = "high"
 
 
 def _process_reply(stdout: bytes, stderr: bytes, returncode: int) -> str:
@@ -118,10 +120,34 @@ async def _preflight_prompt(prompt: str) -> tuple[str, bool]:
     )
 
 
+def build_command(prompt: str, preflighted: bool) -> list[str]:
+    return [
+        CLAUDE_BIN,
+        "--tools",
+        "Read" if preflighted else "Read,Bash",
+        "--append-system-prompt",
+        REVIEW_BUDGET_INSTRUCTIONS,
+        "-p",
+        f"You are a code reviewer. {prompt}",
+        "--add-dir",
+        str(DEFAULT_WORKSPACE),
+        "--allowedTools",
+        "Read,Bash",
+        "--dangerously-skip-permissions",
+        "--max-turns",
+        "12",
+        "--model",
+        CLAUDE_MODEL,
+        "--effort",
+        CLAUDE_EFFORT,
+        "--no-session-persistence",
+    ]
+
+
 def build_card(port: int = PORT) -> AgentCard:
     return AgentCard(
         name="claude_reviewer",
-        description="Claude Code acting as a code reviewer",
+        description="Claude Opus 5.5 (1M context, high effort) acting as a code reviewer",
         version="1.0.0",
         supported_interfaces=[
             AgentInterface(
@@ -171,27 +197,7 @@ class ClaudeReviewerExecutor(AgentExecutor):
         self._record_activity(task.id, source, "working", "Task received.")
 
         prompt, preflighted = await _preflight_prompt(get_message_text(context.message))
-        command = [
-            CLAUDE_BIN,
-            "--tools",
-            "Read" if preflighted else "Read,Bash",
-            "--append-system-prompt",
-            REVIEW_BUDGET_INSTRUCTIONS,
-            "-p",
-            f"You are a code reviewer. {prompt}",
-            "--add-dir",
-            str(DEFAULT_WORKSPACE),
-            "--allowedTools",
-            "Read,Bash",
-            "--dangerously-skip-permissions",
-            "--max-turns",
-            "12",
-            "--model",
-            "sonnet",
-            "--effort",
-            "medium",
-            "--no-session-persistence",
-        ]
+        command = build_command(prompt, preflighted)
         child_env = os.environ.copy()
         child_env["PATH"] = os.pathsep.join(
             [str(Path.home() / ".local" / "bin"), child_env.get("PATH", "")]

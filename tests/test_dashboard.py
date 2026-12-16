@@ -388,3 +388,13 @@ async def test_task_stream_push_latency_stays_fast():
     assert elapsed < 1.0
 
     await response.body_iterator.aclose()
+
+
+def test_index_html_is_revalidated_but_assets_are_not(tmp_path):
+    (tmp_path / "assets").mkdir()
+    (tmp_path / "index.html").write_text("<html></html>")
+    (tmp_path / "assets" / "app.js").write_text("x")
+    client = TestClient(build_dashboard_app(fake_registry(), ActivityLog(), dist_dir=tmp_path))
+
+    assert client.get("/").headers["cache-control"] == "no-cache"
+    assert "no-cache" not in client.get("/assets/app.js").headers.get("cache-control", "")

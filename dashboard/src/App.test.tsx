@@ -80,6 +80,26 @@ describe("App", () => {
     expect(MockEventSource.instances).toHaveLength(0);
   });
 
+  it("live mode: clicking the card toggle posts the new state and the stream update dims the card", async () => {
+    vi.stubGlobal("EventSource", MockEventSource);
+    const fetchSpy = vi.fn().mockResolvedValue(new Response("{}"));
+    vi.stubGlobal("fetch", fetchSpy);
+    render(<App />);
+    await act(async () => {
+      MockEventSource.instances[0].emit("agents", JSON.stringify({ agents: [{ name: "alpha", reachable: true, enabled: true }] }));
+      MockEventSource.instances[1].emit("tasks", JSON.stringify({ tasks: [] }));
+    });
+
+    fireEvent.click(screen.getByRole("switch", { name: "alpha active" }));
+
+    expect(fetchSpy).toHaveBeenCalledWith("/api/agents/alpha/enabled", expect.objectContaining({ method: "POST", body: JSON.stringify({ enabled: false }) }));
+    await act(async () => {
+      MockEventSource.instances[0].emit("agents", JSON.stringify({ agents: [{ name: "alpha", reachable: false, enabled: false }] }));
+    });
+    expect(screen.getByRole("switch", { name: "alpha active" })).toHaveAttribute("aria-checked", "false");
+    expect(screen.getByText("Inactive")).toBeInTheDocument();
+  });
+
   it("toggles an agent locally in demo mode without calling the API", () => {
     vi.stubEnv("VITE_USE_MOCK_DATA", "true");
     vi.stubGlobal("EventSource", MockEventSource);

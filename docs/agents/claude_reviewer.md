@@ -7,7 +7,7 @@ A2A agent on `127.0.0.1:9011` (`examples/run_claude_reviewer.py`, launchd `com.c
 | Setting | Value |
 |---|---|
 | Model / effort | `claude-opus-5-5[1m]` (1M context), effort `high` |
-| Working dir | `/Users/chanwit/WorkSpace` (`--add-dir` the same) |
+| Working dir | `~/WorkSpace` (`--add-dir` the same) |
 | Tools | `Read` only when a PR was preflighted, otherwise `Read,Bash`; permissions skipped (`--dangerously-skip-permissions`) |
 | Limits | `--max-turns 12`, 15-minute timeout, heartbeat every 15 s |
 | Session | `--no-session-persistence`: no memory between tasks (no `--bare`, which would skip the login) |

@@ -6,24 +6,24 @@
   <string>com.chanwit.llm-council-backend</string>
   <key>ProgramArguments</key>
   <array>
-    <string>/Users/chanwit/WorkSpace/llm-council/.venv/bin/python</string>
+    <string>__HOME__/WorkSpace/llm-council/.venv/bin/python</string>
     <string>-m</string>
     <string>backend.main</string>
   </array>
   <key>WorkingDirectory</key>
-  <string>/Users/chanwit/WorkSpace/llm-council</string>
+  <string>__HOME__/WorkSpace/llm-council</string>
   <key>EnvironmentVariables</key>
   <dict>
     <key>PATH</key>
-    <string>/opt/homebrew/bin:/Users/chanwit/.local/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    <string>/opt/homebrew/bin:__HOME__/.local/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
   </dict>
   <key>RunAtLoad</key>
   <true/>
   <key>KeepAlive</key>
   <true/>
   <key>StandardOutPath</key>
-  <string>/Users/chanwit/Library/Logs/llm-council-backend.log</string>
+  <string>__HOME__/Library/Logs/llm-council-backend.log</string>
   <key>StandardErrorPath</key>
-  <string>/Users/chanwit/Library/Logs/llm-council-backend.log</string>
+  <string>__HOME__/Library/Logs/llm-council-backend.log</string>
 </dict>
 </plist>

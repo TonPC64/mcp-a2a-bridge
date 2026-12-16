@@ -277,6 +277,7 @@ async def test_agent_stream_sends_initial_snapshot_and_add_update():
             "name": "planner",
             "configured_url": "http://x",
             "reachable": True,
+            "enabled": True,
             "description": "d",
             "version": "1.0.0",
             "url": None,

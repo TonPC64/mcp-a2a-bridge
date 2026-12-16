@@ -45,8 +45,28 @@ describe("App", () => {
     });
 
     expect(screen.getByText("A2A Bridge Dashboard")).toBeInTheDocument();
-    expect(screen.getAllByText("planner")).toHaveLength(2);
+    expect(screen.getAllByText("planner", { ignore: "option" })).toHaveLength(2);
     expect(screen.getByText("done")).toBeInTheDocument();
+  });
+
+  it("filters activity overview and task list by agent", async () => {
+    vi.stubGlobal("EventSource", MockEventSource);
+    render(<App />);
+    await act(async () => {
+      MockEventSource.instances[0].emit("agents", JSON.stringify({ agents: [{ name: "alpha", reachable: true }, { name: "beta", reachable: true }] }));
+      MockEventSource.instances[1].emit("tasks", JSON.stringify({ tasks: [
+        { id: "a", agent: "alpha", kind: "send_message", state: "completed", text: "alpha job", created_at: 1, updated_at: 1 },
+        { id: "b", agent: "beta", kind: "send_message", state: "completed", text: "beta job", created_at: 1, updated_at: 1 },
+      ] }));
+    });
+    expect(screen.getByText("alpha job")).toBeInTheDocument();
+    expect(screen.getByText("beta job")).toBeInTheDocument();
+
+    fireEvent.change(screen.getAllByLabelText("Agent")[0], { target: { value: "alpha" } });
+
+    expect(screen.getByText("alpha job")).toBeInTheDocument();
+    expect(screen.queryByText("beta job")).not.toBeInTheDocument();
+    expect(screen.getByText("1 of 2 recent")).toBeInTheDocument();
   });
 
   it("uses mock snapshots without opening live event streams when enabled", () => {
@@ -254,3 +274,4 @@ describe("App", () => {
     expect(MockEventSource.instances[1].close).toHaveBeenCalledOnce();
   });
 });
+

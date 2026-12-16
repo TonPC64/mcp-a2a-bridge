@@ -117,7 +117,7 @@ The registry location is resolved in this order:
 
 For a host that starts the MCP command outside the repository, set
 `A2A_BRIDGE_CONFIG` to an absolute path in that host's MCP environment. You
-can also add a verified agent at runtime with `a2a_add_agent`; by default it
+can also add a verified agent at runtime with `a2a_add_agent` (see [Adding a new agent](docs/adding-an-agent.md)); by default it
 writes to the resolved registry file.
 
 ### Register the MCP server
@@ -180,7 +180,7 @@ With Codex CLI 0.150.1 installed, run this separate adapter in another
 terminal:
 
 ```bash
-uv run python examples/run_codex_interactive_a2a.py
+uv run python3 examples/run_codex_interactive_a2a.py
 ```
 
 It binds only to `127.0.0.1:9013`, publishes
@@ -315,7 +315,7 @@ assets consumed by the Python dashboard with `npm run build`.
 The optional Copilot example requires an authenticated `copilot` CLI:
 
 ```bash
-PYTHONPATH=examples:src python examples/run_copilot_main_dev.py 9010 --cwd /path/to/default/repository
+PYTHONPATH=examples:src python3 examples/run_copilot_main_dev.py 9010 --cwd /path/to/default/repository
 ```
 
 It binds to `127.0.0.1` because it runs Copilot with `--allow-all-tools`.

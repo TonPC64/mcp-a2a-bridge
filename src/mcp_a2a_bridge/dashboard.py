@@ -14,6 +14,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Stre
 from fastapi.staticfiles import StaticFiles
 
 from mcp_a2a_bridge.activity import ActivityLog
+from mcp_a2a_bridge.config import set_enabled
 from mcp_a2a_bridge.registry import AgentRegistry, resolved_agent_summary
 
 _PACKAGE_DIST_DIR = Path(__file__).resolve().parent / "dashboard_dist"
@@ -122,6 +123,22 @@ def build_dashboard_app(
     @app.get("/api/tasks")
     async def get_tasks() -> dict:
         return await task_snapshot()
+
+    @app.post("/api/agents/{name}/enabled")
+    async def set_agent_enabled(name: str, request: Request) -> JSONResponse:
+        # Require JSON so a cross-site form post (no CORS preflight) cannot flip agents.
+        if not request.headers.get("content-type", "").startswith("application/json"):
+            return JSONResponse({"detail": "Content-Type must be application/json"}, status_code=415)
+        body = await request.json()
+        path = registry.config_path
+        if path is None or not isinstance(body, dict) or not isinstance(body.get("enabled"), bool):
+            return JSONResponse({"detail": 'Expected {"enabled": true|false}'}, status_code=400)
+        try:
+            set_enabled(path, name, body["enabled"])
+        except KeyError:
+            return JSONResponse({"detail": f'Unknown agent "{name}"'}, status_code=404)
+        registry.refresh_from_disk()
+        return JSONResponse(await agent_snapshot())
 
     async def agent_snapshot() -> dict:
         return {

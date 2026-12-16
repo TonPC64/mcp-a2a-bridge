@@ -8,7 +8,7 @@
   <array>
     <string>/Users/chanwit/.local/bin/uv</string>
     <string>run</string>
-    <string>python</string>
+    <string>python3</string>
     <string>examples/run_codex_co_developer.py</string>
     <string>9012</string>
   </array>

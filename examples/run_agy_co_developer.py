@@ -51,6 +51,26 @@ AGY_BIN = _resolve_agy_bin()
 AGY_TIMEOUT_SECONDS = 600
 HEARTBEAT_SECONDS = 15
 REPO_ROOT = Path(__file__).resolve().parent.parent
+# Tasks may start with "cwd: /path"; it must be inside one of these roots.
+ALLOWED_ROOTS = [
+    Path(root).expanduser().resolve()
+    for root in os.environ.get("AGY_ALLOWED_ROOTS", str(Path.home() / "WorkSpace")).split(os.pathsep)
+    if root
+]
+
+
+def split_cwd(prompt: str, default: Path) -> tuple[Path, str, str | None]:
+    """Return (cwd, prompt without the cwd line, error) for an optional first-line "cwd: <path>"."""
+    first, _, rest = prompt.partition("\n")
+    if not first.strip().lower().startswith("cwd:"):
+        return default, prompt, None
+    cwd = Path(first.split(":", 1)[1].strip()).expanduser().resolve()
+    if not any(cwd == root or root in cwd.parents for root in ALLOWED_ROOTS):
+        allowed = ", ".join(str(root) for root in ALLOWED_ROOTS)
+        return default, prompt, f"cwd {cwd} is outside the allowed roots: {allowed}"
+    if not cwd.is_dir():
+        return default, prompt, f"cwd {cwd} is not a directory"
+    return cwd, rest.lstrip(), None
 
 
 def build_card(port: int) -> AgentCard:
@@ -72,9 +92,9 @@ def build_card(port: int) -> AgentCard:
             AgentSkill(
                 id="coding",
                 name="Coding",
-                description="Analyze, modify, and test code in the current repository",
+                description="Analyze, modify, and test code. Prefix with 'cwd: /path/to/repo' (must be under the allowed roots) to choose the repository.",
                 tags=["code", "development", "testing"],
-                examples=["fix this bug", "add a unit test"],
+                examples=["fix this bug", "cwd: /Users/me/WorkSpace/project\nadd a unit test"],
             )
         ],
     )
@@ -122,7 +142,11 @@ class AgyExecutor(AgentExecutor):
             self._record_activity(task.id, source, "failed", message)
             return
 
-        prompt = get_message_text(context.message)
+        cwd, prompt, cwd_error = split_cwd(get_message_text(context.message), REPO_ROOT)
+        if cwd_error:
+            await updater.failed(updater.new_agent_message([Part(text=cwd_error)]))
+            self._record_activity(task.id, source, "failed", cwd_error)
+            return
         child_env = os.environ.copy()
         child_env["PATH"] = os.pathsep.join(
             [str(directory) for directory in _AGY_SEARCH_DIRS] + [child_env.get("PATH", "")]
@@ -144,7 +168,7 @@ class AgyExecutor(AgentExecutor):
                 "/bin/zsh",
                 "-dfc",
                 f'source "$HOME/.zshrc" >/dev/null 2>&1; exec {shlex.join(command)}',
-                cwd=str(REPO_ROOT),
+                cwd=str(cwd),
                 stdout=asyncio.subprocess.PIPE,
                 stderr=asyncio.subprocess.PIPE,
                 env=child_env,

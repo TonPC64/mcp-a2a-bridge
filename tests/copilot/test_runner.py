@@ -24,6 +24,13 @@ def test_apply_event_captures_result_metadata():
     assert (result.session_id, result.exit_code, result.files_modified, result.ok) == ("1e23377d-fcd1-43a0-814c-d96c298f8d41", 0, ["src/app.py"], True)
 
 
+def test_session_error_is_reported_with_any_partial_text():
+    from run_copilot_main_dev import format_reply
+    event = {"type": "session.error", "data": {"errorType": "authentication", "message": "Authentication failed with provider (HTTP 403)."}}
+    assert format_reply(apply_event(event, CopilotResult())) == "Copilot error: Authentication failed with provider (HTTP 403)."
+    assert format_reply(apply_event(event, CopilotResult(text="I'll start."))) == "Copilot error: Authentication failed with provider (HTTP 403).\n\nI'll start."
+
+
 def test_nonzero_exit_is_not_ok():
     assert not CopilotResult(exit_code=1).ok
 

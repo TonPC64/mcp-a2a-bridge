@@ -40,6 +40,7 @@ class CopilotResult:
     session_id: str = ""
     exit_code: int | None = None
     files_modified: list[str] = field(default_factory=list)
+    error: str = ""
 
     @property
     def ok(self) -> bool:
@@ -86,6 +87,9 @@ def apply_event(event: dict, result: CopilotResult) -> CopilotResult:
     data = event.get("data") or {}
     if event.get("type") == "assistant.message" and data.get("content"):
         result.text = data["content"]
+    elif event.get("type") == "session.error" and data.get("message"):
+        # Provider failures (e.g. HTTP 403 from a proxy) arrive here, not on stderr.
+        result.error = data["message"]
     elif event.get("type") == "result":
         result.session_id = event.get("sessionId") or result.session_id
         result.exit_code = event.get("exitCode")
@@ -151,7 +155,7 @@ def build_card(port: int = DEFAULT_PORT, host: str = "127.0.0.1") -> AgentCard:
 
 
 def format_reply(result: CopilotResult) -> str:
-    text = result.text.strip() or "(Copilot produced no message.)"
+    text = "\n\n".join(p for p in (f"Copilot error: {result.error}" if result.error else "", result.text.strip()) if p) or "(Copilot produced no message.)"
     return f"{text}\n\nFiles modified:\n" + "\n".join(f"- {path}" for path in result.files_modified) if result.files_modified else text
 
 

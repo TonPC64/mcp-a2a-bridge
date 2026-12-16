@@ -15,7 +15,7 @@ from a2a.client import A2ACardResolver
 from a2a.types import AgentCard
 
 from mcp_a2a_bridge import client
-from mcp_a2a_bridge.config import AgentEntry, Registry, save_agent
+from mcp_a2a_bridge.config import AgentEntry, Registry, load_registry, save_agent
 from mcp_a2a_bridge.snapshots import SnapshotSubscribers
 
 CARD_FETCH_TIMEOUT_S = 30.0
@@ -23,6 +23,10 @@ CARD_FETCH_TIMEOUT_S = 30.0
 
 class UnknownAgentError(Exception):
     """No agent with that name is configured."""
+
+
+class AgentDisabledError(Exception):
+    pass
 
 
 class AgentUnreachableError(Exception):
@@ -45,11 +49,12 @@ def resolved_agent_summary(item: ResolvedAgent) -> dict:
         "name": item.entry.name,
         "configured_url": item.entry.url,
         "reachable": item.reachable,
+        "enabled": item.entry.enabled,
     }
     if item.card is not None:
         summary.update(client.card_summary(item.card))
         summary["name"] = item.entry.name
-    else:
+    elif item.error:
         summary["error"] = item.error
     instructions = _read_instructions(item.entry.instructions_file)
     if instructions is not None:
@@ -91,6 +96,7 @@ class AgentRegistry:
         self._lock = threading.RLock()
         self._subscribers = SnapshotSubscribers()
         self._summaries: dict[str, dict] = {}
+        self._mtime_ns: int | None = None
 
     @property
     def config_path(self) -> Path | None:
@@ -100,10 +106,24 @@ class AgentRegistry:
         with self._lock:
             return list(self._registry.agents)
 
+    def refresh_from_disk(self) -> None:
+        """Pick up edits to the registry file (e.g. an agent toggled on the dashboard)."""
+        path = self._registry.path
+        if path is None or not path.is_file():
+            return
+        mtime = path.stat().st_mtime_ns
+        if mtime != self._mtime_ns:
+            self._mtime_ns = mtime
+            self.reload(load_registry(path))
+
     def entry(self, name: str) -> AgentEntry:
+        self.refresh_from_disk()
         with self._lock:
             try:
-                return self._registry.agents[name]
+                found = self._registry.agents[name]
+                if not found.enabled:
+                    raise AgentDisabledError(f'Agent "{name}" is disabled. Enable it on the dashboard.')
+                return found
             except KeyError:
                 known = ", ".join(sorted(self._registry.agents)) or "(none configured)"
                 raise UnknownAgentError(
@@ -146,6 +166,8 @@ class AgentRegistry:
         return resolved
 
     async def _resolve_one(self, entry: AgentEntry) -> ResolvedAgent:
+        if not entry.enabled:
+            return ResolvedAgent(entry=entry, card=None, error=None)
         with self._lock:
             cached = self._cards.get(entry.name)
         if cached is not None:

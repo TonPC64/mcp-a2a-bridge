@@ -52,7 +52,6 @@ def _process_reply(stdout: bytes, stderr: bytes, returncode: int) -> str:
 def build_command(prompt: str) -> list[str]:
     return [
         CLAUDE_BIN,
-        "--bare",
         "--tools", "Read,Grep,Glob",  # read-only: a planner must not edit or run anything
         "--append-system-prompt", PLANNER_INSTRUCTIONS,
         "-p", prompt,

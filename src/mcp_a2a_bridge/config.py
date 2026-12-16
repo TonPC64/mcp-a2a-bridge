@@ -23,6 +23,7 @@ class AgentEntry:
     url: str
     headers: dict[str, str] = field(default_factory=dict)
     instructions_file: str | None = None  # AGENTS.md / prompt file shown on the dashboard
+    enabled: bool = True  # False = listed on the dashboard but never contacted or used
 
 
 @dataclass
@@ -82,6 +83,7 @@ def load_registry(path: Path) -> Registry:
             url=url.rstrip("/"),
             headers={str(k): str(v) for k, v in headers.items()},
             instructions_file=spec.get("instructions_file") or None,
+            enabled=spec.get("enabled", True) is not False,
         )
 
     return Registry(path=path, agents=agents)
@@ -107,4 +109,13 @@ def save_agent(path: Path, entry: AgentEntry) -> None:
         "url": entry.url,
         "headers": entry.headers,
     }
+    path.write_text(json.dumps(raw, indent=2) + "\n")
+
+
+def set_enabled(path: Path, name: str, enabled: bool) -> None:
+    """Flip one agent's "enabled" flag in the registry file, keeping everything else."""
+    raw = json.loads(path.read_text())
+    if name not in raw.get("agents", {}):
+        raise KeyError(name)
+    raw["agents"][name]["enabled"] = enabled
     path.write_text(json.dumps(raw, indent=2) + "\n")

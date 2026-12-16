@@ -156,3 +156,27 @@ def test_summary_includes_instructions_text(tmp_path):
     assert ok["instructions"]["text"] == "be nice"
     bad = resolved_agent_summary(ResolvedAgent(AgentEntry("a", "http://x", {}, str(tmp_path / "nope")), None, "down"))
     assert "error" in bad["instructions"]
+
+
+def test_disabled_agent_is_not_fetched_or_usable(tmp_path):
+    import asyncio, json
+    from mcp_a2a_bridge.config import load_registry, set_enabled
+    from mcp_a2a_bridge.registry import AgentDisabledError, AgentRegistry
+
+    path = tmp_path / "agents.json"
+    path.write_text(json.dumps({"agents": {"a": {"url": "http://x:1"}}}))
+    calls = []
+
+    async def fetch(entry):
+        calls.append(entry.name)
+        raise RuntimeError("down")
+
+    reg = AgentRegistry(load_registry(path), fetch_card=fetch)
+    set_enabled(path, "a", False)
+    with pytest.raises(AgentDisabledError):
+        reg.entry("a")
+    summary = asyncio.run(reg.resolve_all())
+    assert calls == []
+    assert reg._summaries["a"]["enabled"] is False and "error" not in reg._summaries["a"]
+    set_enabled(path, "a", True)
+    assert reg.entry("a").enabled is True

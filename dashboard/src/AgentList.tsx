@@ -14,6 +14,7 @@ export interface Agent {
   name: string;
   configured_url: string;
   reachable: boolean;
+  enabled?: boolean;
   description?: string;
   version?: string;
   url?: string | null;
@@ -37,21 +38,27 @@ export function AgentList({ agents, tasks = [] }: { agents: Agent[]; tasks?: Tas
   );
 }
 
+async function setEnabled(name: string, enabled: boolean) {
+  await fetch(`/api/agents/${encodeURIComponent(name)}/enabled`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ enabled }) });
+}
+
 function AgentCard({ agent, taskCount }: { agent: Agent; taskCount: number }) {
   const [detailsOpen, setDetailsOpen] = useState(false);
   const skills = agent.skills ?? [];
+  const active = agent.enabled !== false;
   const headingId = `agent-${agent.name.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
 
   return (
-    <article className={`agent-card${agent.reachable ? "" : " agent-card-unreachable"}`} aria-labelledby={headingId} tabIndex={0} onClick={() => setDetailsOpen(true)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setDetailsOpen(true); } }}>
+    <article className={`agent-card${active ? (agent.reachable ? "" : " agent-card-unreachable") : " agent-card-inactive"}`} aria-labelledby={headingId} tabIndex={0} onClick={() => setDetailsOpen(true)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setDetailsOpen(true); } }}>
       <header className="agent-card-header">
         <h3 id={headingId}>{agent.name}</h3>
         <span className={`agent-status-dot agent-status-${agent.reachable ? "reachable" : "unreachable"}`} role="status" aria-live="polite" aria-label={`${agent.name} is ${agent.reachable ? "reachable" : "unreachable"}`} title={`${agent.name} is ${agent.reachable ? "reachable" : "unreachable"}`} />
       </header>
 
-      <p className="agent-task-count">{taskCount} {taskCount === 1 ? "task" : "tasks"}</p>
+      <p className="agent-task-count">{taskCount} {taskCount === 1 ? "task" : "tasks"}{!active && <span className="badge"> inactive</span>}</p>
       {detailsOpen && <DetailDialog title={`${agent.name} details`} closeLabel={`Close ${agent.name} details`} onClose={() => setDetailsOpen(false)}>
-        <p>Status <span className={`badge ${agent.reachable ? "badge-ok" : "badge-error"}`}>{agent.reachable ? "reachable" : "unreachable"}</span></p>
+        <label className="agent-toggle"><input type="checkbox" role="switch" checked={active} onChange={(event) => void setEnabled(agent.name, event.target.checked)} /> Active (inactive agents are not contacted or usable)</label>
+        <p>Status <span className={`badge ${!active ? "" : agent.reachable ? "badge-ok" : "badge-error"}`}>{!active ? "inactive" : agent.reachable ? "reachable" : "unreachable"}</span></p>
         {agent.description && <p className="agent-description">{agent.description}</p>}
         {agent.configured_url && <dl className="agent-metadata"><div><dt>Address</dt><dd><code>{agent.configured_url}</code></dd></div></dl>}
         {!agent.reachable && agent.error && <p className="agent-error" role="alert">Connection issue: {agent.error}</p>}

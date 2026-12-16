@@ -52,12 +52,12 @@ function AgentCard({ agent, taskCount }: { agent: Agent; taskCount: number }) {
     <article className={`agent-card${active ? (agent.reachable ? "" : " agent-card-unreachable") : " agent-card-inactive"}`} aria-labelledby={headingId} tabIndex={0} onClick={() => setDetailsOpen(true)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setDetailsOpen(true); } }}>
       <header className="agent-card-header">
         <h3 id={headingId}>{agent.name}</h3>
-        <span className={`agent-status-dot agent-status-${agent.reachable ? "reachable" : "unreachable"}`} role="status" aria-live="polite" aria-label={`${agent.name} is ${agent.reachable ? "reachable" : "unreachable"}`} title={`${agent.name} is ${agent.reachable ? "reachable" : "unreachable"}`} />
+        <button type="button" role="switch" aria-checked={active} aria-label={`${agent.name} active`} title={active ? "Active, click to deactivate" : "Inactive, click to activate"} className={`ios-toggle${active ? " ios-toggle-on" : ""}`} onClick={(event) => { event.stopPropagation(); void setEnabled(agent.name, !active); }} onKeyDown={(event) => event.stopPropagation()}><span className="ios-toggle-knob" /></button>
+        <span className={`agent-status-dot agent-status-${!active ? "inactive" : agent.reachable ? "reachable" : "unreachable"}`} role="status" aria-live="polite" aria-label={`${agent.name} is ${agent.reachable ? "reachable" : "unreachable"}`} title={`${agent.name} is ${agent.reachable ? "reachable" : "unreachable"}`} />
       </header>
 
-      <p className="agent-task-count">{taskCount} {taskCount === 1 ? "task" : "tasks"}{!active && <span className="badge"> inactive</span>}</p>
+      <p className="agent-task-count">{taskCount} {taskCount === 1 ? "task" : "tasks"}{!active && <span className="agent-inactive-tag">Inactive</span>}</p>
       {detailsOpen && <DetailDialog title={`${agent.name} details`} closeLabel={`Close ${agent.name} details`} onClose={() => setDetailsOpen(false)}>
-        <label className="agent-toggle"><input type="checkbox" role="switch" checked={active} onChange={(event) => void setEnabled(agent.name, event.target.checked)} /> Active (inactive agents are not contacted or usable)</label>
         <p>Status <span className={`badge ${!active ? "" : agent.reachable ? "badge-ok" : "badge-error"}`}>{!active ? "inactive" : agent.reachable ? "reachable" : "unreachable"}</span></p>
         {agent.description && <p className="agent-description">{agent.description}</p>}
         {agent.configured_url && <dl className="agent-metadata"><div><dt>Address</dt><dd><code>{agent.configured_url}</code></dd></div></dl>}

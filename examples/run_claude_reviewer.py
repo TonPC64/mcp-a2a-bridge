@@ -173,7 +173,6 @@ class ClaudeReviewerExecutor(AgentExecutor):
         prompt, preflighted = await _preflight_prompt(get_message_text(context.message))
         command = [
             CLAUDE_BIN,
-            "--bare",
             "--tools",
             "Read" if preflighted else "Read,Bash",
             "--append-system-prompt",

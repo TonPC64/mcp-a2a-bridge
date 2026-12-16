@@ -117,7 +117,7 @@ The registry location is resolved in this order:
 
 For a host that starts the MCP command outside the repository, set
 `A2A_BRIDGE_CONFIG` to an absolute path in that host's MCP environment. You
-can also add a verified agent at runtime with `a2a_add_agent`; by default it
+can also add a verified agent at runtime with `a2a_add_agent` (see [Adding a new agent](docs/adding-an-agent.md)); by default it
 writes to the resolved registry file.
 
 ### Register the MCP server

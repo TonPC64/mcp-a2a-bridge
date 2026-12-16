@@ -26,14 +26,14 @@ export interface Agent {
   instructions?: { path: string; text?: string; truncated?: boolean; error?: string };
 }
 
-export function AgentList({ agents, tasks = [] }: { agents: Agent[]; tasks?: TaskActivity[] }) {
+export function AgentList({ agents, tasks = [], onToggle }: { agents: Agent[]; tasks?: TaskActivity[]; onToggle?: (name: string, enabled: boolean) => void }) {
   if (agents.length === 0) {
     return <p className="empty-state" role="status">No agents configured yet.</p>;
   }
 
   return (
     <div className="agent-grid agent-grid-compact">
-      {agents.map((agent) => <AgentCard agent={agent} key={agent.name} taskCount={tasks.filter((task) => (task.destination ?? task.source ?? task.agent) === agent.name).length} />)}
+      {agents.map((agent) => <AgentCard agent={agent} onToggle={onToggle ?? setEnabled} key={agent.name} taskCount={tasks.filter((task) => (task.destination ?? task.source ?? task.agent) === agent.name).length} />)}
     </div>
   );
 }
@@ -42,7 +42,7 @@ async function setEnabled(name: string, enabled: boolean) {
   await fetch(`/api/agents/${encodeURIComponent(name)}/enabled`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ enabled }) });
 }
 
-function AgentCard({ agent, taskCount }: { agent: Agent; taskCount: number }) {
+function AgentCard({ agent, taskCount, onToggle }: { agent: Agent; taskCount: number; onToggle: (name: string, enabled: boolean) => void }) {
   const [detailsOpen, setDetailsOpen] = useState(false);
   const skills = agent.skills ?? [];
   const active = agent.enabled !== false;
@@ -52,7 +52,7 @@ function AgentCard({ agent, taskCount }: { agent: Agent; taskCount: number }) {
     <article className={`agent-card${active ? (agent.reachable ? "" : " agent-card-unreachable") : " agent-card-inactive"}`} aria-labelledby={headingId} tabIndex={0} onClick={() => setDetailsOpen(true)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setDetailsOpen(true); } }}>
       <header className="agent-card-header">
         <h3 id={headingId}>{agent.name}</h3>
-        <button type="button" role="switch" aria-checked={active} aria-label={`${agent.name} active`} title={active ? "Active, click to deactivate" : "Inactive, click to activate"} className={`ios-toggle${active ? " ios-toggle-on" : ""}`} onClick={(event) => { event.stopPropagation(); void setEnabled(agent.name, !active); }} onKeyDown={(event) => event.stopPropagation()}><span className="ios-toggle-knob" /></button>
+        <button type="button" role="switch" aria-checked={active} aria-label={`${agent.name} active`} title={active ? "Active, click to deactivate" : "Inactive, click to activate"} className={`ios-toggle${active ? " ios-toggle-on" : ""}`} onClick={(event) => { event.stopPropagation(); onToggle(agent.name, !active); }} onKeyDown={(event) => event.stopPropagation()}><span className="ios-toggle-knob" /></button>
         <span className={`agent-status-dot agent-status-${!active ? "inactive" : agent.reachable ? "reachable" : "unreachable"}`} role="status" aria-live="polite" aria-label={`${agent.name} is ${agent.reachable ? "reachable" : "unreachable"}`} title={`${agent.name} is ${agent.reachable ? "reachable" : "unreachable"}`} />
       </header>
 

@@ -29,8 +29,10 @@ npm ci
 npm run dev:mock -- --host 127.0.0.1
 ```
 
-The mock mode is for UI development and screenshots only; normal builds use the
-live dashboard API and SSE.
+The mock mode is for UI development, screenshots and the public demo only; normal
+builds use the live dashboard API and SSE.
+
+**Live demo:** https://tonpc64.github.io/mcp-a2a-bridge/ (mock data, no agents needed; the Active toggle works locally in the page). It is rebuilt from `main` by `.github/workflows/pages.yml`. To build it yourself: `VITE_BASE=/mcp-a2a-bridge/ npm --prefix dashboard run build:demo`.
 
 ## Getting started
 

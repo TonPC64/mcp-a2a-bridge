@@ -10,7 +10,7 @@ export COPILOT_PROVIDER_TYPE=openai
 export COPILOT_PROVIDER_API_KEY="$LITELLM_MASTER_KEY"
 export COPILOT_PROVIDER_WIRE_API=responses
 export COPILOT_PROVIDER_MODEL_ID=gpt-5.4
-export COPILOT_PROVIDER_WIRE_MODEL=auto
+export COPILOT_PROVIDER_WIRE_MODEL="${COPILOT_WIRE_MODEL:-gpt-6.2-sol}"
 
 # launchd starts KeepAlive jobs concurrently after login/reboot. Wait for the
 # LiteLLM upstream before starting the A2A worker, otherwise the worker can

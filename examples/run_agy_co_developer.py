@@ -22,6 +22,7 @@ from a2a.server.routes import (
 from a2a.server.tasks import TaskUpdater
 from a2a.types import AgentCapabilities, AgentCard, AgentInterface, AgentSkill, Part
 from fastapi import FastAPI
+from mcp_a2a_bridge.agent_gate import disabled_reason
 from mcp_a2a_bridge.activity_writer import ActivityWriter, build_activity_writer
 from mcp_a2a_bridge.sqlite_task_store import SQLiteTaskStore
 
@@ -133,6 +134,12 @@ class AgyExecutor(AgentExecutor):
             await event_queue.enqueue_event(task)
 
         updater = TaskUpdater(event_queue, task.id, task.context_id)
+
+        if (refusal := disabled_reason("agy_co_dev")) is not None:
+
+            await updater.failed(updater.new_agent_message([Part(text=refusal)]))
+
+            return
         await updater.start_work()
         source = self._activity_writer.source_for(context) if self._activity_writer else "remote"
         self._record_activity(task.id, source, "working", "Task received.")

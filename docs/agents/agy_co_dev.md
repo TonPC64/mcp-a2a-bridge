@@ -1,13 +1,13 @@
 # agy_co_dev — Antigravity CLI co-developer
 
-A2A agent on `127.0.0.1:9014` (`examples/run_agy_co_developer.py`, started by launchd job `com.chanwit.agy-co-dev` through `~/.local/bin/agy-co-dev-server.py`). Wraps `agy -p` and returns its text output.
+A2A agent on `127.0.0.1:9014` (`examples/run_agy_co_developer.py`, started by launchd job `com.chanwit.agy-co-dev`; plist in `scripts/com.agy-co-dev.plist`). Wraps `agy -p` and returns its text output.
 
 ## Runtime
 
 | Setting | Value |
 |---|---|
 | Command | `agy --output-format text --mode auto --dangerously-skip-permissions -p <prompt>` |
-| Working dir | `/Users/chanwit/WorkSpace` (`REPO_ROOT` override in the server script) |
+| Working dir | the `mcp-a2a-bridge` repo by default; a task can start with `cwd: /path` to use another folder under `AGY_ALLOWED_ROOTS` (default `~/WorkSpace`) |
 | Permissions | auto mode with all tool permissions auto-approved. **No sandbox**: it can edit any file under its working dir and run commands |
 | Timeout | 10 minutes, heartbeat every 15 s |
 | Model | Antigravity CLI default (not set by the bridge) |

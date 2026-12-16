@@ -17,6 +17,7 @@ from a2a.server.tasks import TaskUpdater
 from a2a.types import AgentCapabilities, AgentCard, AgentInterface, AgentSkill, Part
 from fastapi import FastAPI
 
+from mcp_a2a_bridge.agent_gate import disabled_reason
 from mcp_a2a_bridge.activity_writer import build_activity_writer
 from mcp_a2a_bridge.sqlite_task_store import SQLiteTaskStore
 
@@ -63,6 +64,12 @@ class CouncilExecutor(AgentExecutor):
             await event_queue.enqueue_event(task)
 
         updater = TaskUpdater(event_queue, task.id, task.context_id)
+
+        if (refusal := disabled_reason("llm_council")) is not None:
+
+            await updater.failed(updater.new_agent_message([Part(text=refusal)]))
+
+            return
         await updater.start_work()
         prompt = get_message_text(context.message)
         self._record(task.id, "working", "Council started.")

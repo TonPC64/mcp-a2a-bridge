@@ -60,7 +60,7 @@ or edit `~/.config/a2a-bridge/agents.json` (the dashboard reloads it live):
 | `url` | Required. Base URL of the A2A server. |
 | `headers` | Optional auth headers sent to the agent. Treat as secrets. |
 | `instructions_file` | Optional. A prompt or AGENTS.md shown in the dashboard's agent details. |
-| `enabled` | Optional, default `true`. `false` = never contacted and refused by the bridge. Toggle it on the dashboard. |
+| `enabled` | Optional, default `true`. `false` = never contacted by the bridge, and the example agents refuse tasks too (see `agent_gate.py`; call `disabled_reason(name)` at the top of `execute`). Toggle it on the dashboard. |
 
 ## 4. Document it
 

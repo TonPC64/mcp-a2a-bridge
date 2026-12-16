@@ -22,6 +22,7 @@ class AgentEntry:
     name: str
     url: str
     headers: dict[str, str] = field(default_factory=dict)
+    instructions_file: str | None = None  # AGENTS.md / prompt file shown on the dashboard
 
 
 @dataclass
@@ -80,6 +81,7 @@ def load_registry(path: Path) -> Registry:
             name=name,
             url=url.rstrip("/"),
             headers={str(k): str(v) for k, v in headers.items()},
+            instructions_file=spec.get("instructions_file") or None,
         )
 
     return Registry(path=path, agents=agents)
@@ -99,5 +101,10 @@ def save_agent(path: Path, entry: AgentEntry) -> None:
             if not isinstance(raw.get("agents"), dict):
                 raw["agents"] = {}
 
-    raw["agents"][entry.name] = {"url": entry.url, "headers": entry.headers}
+    # keep hand-edited keys (e.g. instructions_file) when re-saving an entry
+    raw["agents"][entry.name] = {
+        **raw["agents"].get(entry.name, {}),
+        "url": entry.url,
+        "headers": entry.headers,
+    }
     path.write_text(json.dumps(raw, indent=2) + "\n")

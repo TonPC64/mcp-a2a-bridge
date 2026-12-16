@@ -6,7 +6,7 @@
   <string>com.chanwit.claude-reviewer</string>
   <key>ProgramArguments</key>
   <array>
-    <string>/Users/chanwit/WorkSpace/mcp-a2a-bridge/.venv/bin/python</string>
+    <string>/Users/chanwit/WorkSpace/mcp-a2a-bridge/.venv/bin/python3</string>
     <string>/Users/chanwit/WorkSpace/mcp-a2a-bridge/examples/run_claude_reviewer.py</string>
   </array>
   <key>WorkingDirectory</key>

@@ -24,7 +24,7 @@ Use this workflow when running `examples/run_llm_council_agent.py` to expose a l
 
 1. Start the LLM Council A2A adapter on loopback:
    ```bash
-   A2A_BRIDGE_DASHBOARD=1 uv run python examples/run_llm_council_agent.py
+   A2A_BRIDGE_DASHBOARD=1 uv run python3 examples/run_llm_council_agent.py
    ```
    Optional environment variables:
    - `LLM_COUNCIL_A2A_PORT`: A2A server port (default `9013`)

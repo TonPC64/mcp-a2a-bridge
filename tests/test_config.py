@@ -78,3 +78,11 @@ def test_save_agent_preserves_existing_entries(tmp_path):
     save_agent(path, AgentEntry(name="new", url="http://localhost:2", headers={}))
     written = json.loads(path.read_text())
     assert set(written["agents"]) == {"old", "new"}
+
+
+def test_instructions_file_loaded_and_preserved_on_save(tmp_path):
+    path = tmp_path / "agents.json"
+    path.write_text(json.dumps({"agents": {"a": {"url": "http://x:1", "instructions_file": "/p/AGENTS.md"}}}))
+    assert load_registry(path).agents["a"].instructions_file == "/p/AGENTS.md"
+    save_agent(path, AgentEntry(name="a", url="http://x:2", headers={}))
+    assert json.loads(path.read_text())["agents"]["a"]["instructions_file"] == "/p/AGENTS.md"

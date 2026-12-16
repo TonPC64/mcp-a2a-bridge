@@ -146,3 +146,13 @@ async def test_add_does_not_register_in_memory_when_persist_fails(tmp_path):
         await reg.add("planner", "http://localhost:9001", None, persist=True)
 
     assert reg.names() == []
+
+
+def test_summary_includes_instructions_text(tmp_path):
+    from mcp_a2a_bridge.registry import ResolvedAgent, resolved_agent_summary
+    f = tmp_path / "AGENTS.md"
+    f.write_text("be nice")
+    ok = resolved_agent_summary(ResolvedAgent(AgentEntry("a", "http://x", {}, str(f)), None, "down"))
+    assert ok["instructions"]["text"] == "be nice"
+    bad = resolved_agent_summary(ResolvedAgent(AgentEntry("a", "http://x", {}, str(tmp_path / "nope")), None, "down"))
+    assert "error" in bad["instructions"]

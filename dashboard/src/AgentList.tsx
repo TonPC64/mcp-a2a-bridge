@@ -22,6 +22,7 @@ export interface Agent {
   output_modes?: string[];
   skills?: AgentSkill[];
   error?: string;
+  instructions?: { path: string; text?: string; truncated?: boolean; error?: string };
 }
 
 export function AgentList({ agents, tasks = [] }: { agents: Agent[]; tasks?: TaskActivity[] }) {
@@ -55,6 +56,7 @@ function AgentCard({ agent, taskCount }: { agent: Agent; taskCount: number }) {
         {agent.configured_url && <dl className="agent-metadata"><div><dt>Address</dt><dd><code>{agent.configured_url}</code></dd></div></dl>}
         {!agent.reachable && agent.error && <p className="agent-error" role="alert">Connection issue: {agent.error}</p>}
         {skills.length > 0 && <section className="agent-skills" aria-label={`${agent.name} skills`}><h4>Skills</h4><div className="skill-list">{skills.map((skill) => <span className="skill-chip" key={skill.id}>{skill.name}</span>)}</div></section>}
+        {agent.instructions && <section className="agent-instructions" aria-label={`${agent.name} instructions`}><h4>Prompt / AGENTS.md</h4><p><code>{agent.instructions.path}</code></p>{agent.instructions.error ? <p className="agent-error" role="alert">Cannot read: {agent.instructions.error}</p> : <pre className="agent-instructions-text">{agent.instructions.text}{agent.instructions.truncated ? "\n… (truncated)" : ""}</pre>}</section>}
       </DetailDialog>}
     </article>
   );

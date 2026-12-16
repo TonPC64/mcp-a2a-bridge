@@ -51,7 +51,24 @@ def resolved_agent_summary(item: ResolvedAgent) -> dict:
         summary["name"] = item.entry.name
     else:
         summary["error"] = item.error
+    instructions = _read_instructions(item.entry.instructions_file)
+    if instructions is not None:
+        summary["instructions"] = instructions
     return summary
+
+
+MAX_INSTRUCTIONS_CHARS = 20_000
+
+
+def _read_instructions(path: str | None) -> dict | None:
+    if not path:
+        return None
+    file = Path(path).expanduser()
+    try:
+        text = file.read_text(errors="replace")
+    except OSError as exc:
+        return {"path": str(file), "error": str(exc)}
+    return {"path": str(file), "text": text[:MAX_INSTRUCTIONS_CHARS], "truncated": len(text) > MAX_INSTRUCTIONS_CHARS}
 
 
 async def fetch_card_over_http(entry: AgentEntry) -> AgentCard:

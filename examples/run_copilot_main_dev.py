@@ -21,6 +21,7 @@ from a2a.server.tasks import InMemoryTaskStore, TaskUpdater
 from a2a.types import AgentCapabilities, AgentCard, AgentInterface, AgentSkill, Part, TaskState
 from fastapi import FastAPI
 
+from mcp_a2a_bridge.agent_gate import disabled_reason
 from mcp_a2a_bridge.activity_writer import build_activity_writer
 
 COPILOT_BIN = "copilot"
@@ -171,6 +172,9 @@ class CopilotExecutor(AgentExecutor):
             await event_queue.enqueue_event(task)
         source = self._activity.source_for(context) if self._activity else "remote"
         updater = TaskUpdater(event_queue, task.id, task.context_id)
+        if (refusal := disabled_reason("copilot_main_dev")) is not None:
+            await updater.failed(updater.new_agent_message([Part(text=refusal)]))
+            return
         await updater.start_work()
         self._record(task.id, source=source, state="working", text="Task received by Copilot.")
         provider = None

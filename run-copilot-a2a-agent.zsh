@@ -30,7 +30,7 @@ if (( ! _litellm_ready )); then
   exit 75
 fi
 
-export PYTHONPATH="/Users/chanwit/WorkSpace/mcp-a2a-bridge/examples:/Users/chanwit/WorkSpace/mcp-a2a-bridge/src${PYTHONPATH:+:$PYTHONPATH}"
-exec /Users/chanwit/WorkSpace/mcp-a2a-bridge/.venv/bin/python3 \
-  /Users/chanwit/WorkSpace/mcp-a2a-bridge/examples/run_copilot_main_dev.py \
+export PYTHONPATH="/Users/chanwit/WorkSpace/AI/mcp-a2a-bridge/examples:/Users/chanwit/WorkSpace/AI/mcp-a2a-bridge/src${PYTHONPATH:+:$PYTHONPATH}"
+exec /Users/chanwit/WorkSpace/AI/mcp-a2a-bridge/.venv/bin/python3 \
+  /Users/chanwit/WorkSpace/AI/mcp-a2a-bridge/examples/run_copilot_main_dev.py \
   --port 9010 --cwd /Users/chanwit/WorkSpace

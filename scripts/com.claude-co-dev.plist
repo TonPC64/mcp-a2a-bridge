@@ -6,15 +6,15 @@
   <string>com.chanwit.claude-co-dev</string>
   <key>ProgramArguments</key>
   <array>
-    <string>/Users/chanwit/WorkSpace/AI/mcp-a2a-bridge/.venv/bin/python3</string>
-    <string>/Users/chanwit/WorkSpace/AI/mcp-a2a-bridge/examples/run_claude_co_developer.py</string>
+    <string>__HOME__/WorkSpace/AI/mcp-a2a-bridge/.venv/bin/python3</string>
+    <string>__HOME__/WorkSpace/AI/mcp-a2a-bridge/examples/run_claude_co_developer.py</string>
   </array>
   <key>WorkingDirectory</key>
-  <string>/Users/chanwit/WorkSpace/AI/mcp-a2a-bridge</string>
+  <string>__HOME__/WorkSpace/AI/mcp-a2a-bridge</string>
   <key>EnvironmentVariables</key>
   <dict>
     <key>PATH</key>
-    <string>/opt/homebrew/bin:/Users/chanwit/.local/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    <string>/opt/homebrew/bin:__HOME__/.local/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
     <key>TERM</key>
     <string>xterm-256color</string>
     <key>A2A_BRIDGE_DASHBOARD</key><string>1</string><key>A2A_BRIDGE_DASHBOARD_PORT</key><string>9100</string><key>CI</key>
@@ -29,8 +29,8 @@
   <key>KeepAlive</key>
   <true/>
   <key>StandardOutPath</key>
-  <string>/Users/chanwit/Library/Logs/claude-co-dev.log</string>
+  <string>__HOME__/Library/Logs/claude-co-dev.log</string>
   <key>StandardErrorPath</key>
-  <string>/Users/chanwit/Library/Logs/claude-co-dev.log</string>
+  <string>__HOME__/Library/Logs/claude-co-dev.log</string>
 </dict>
 </plist>

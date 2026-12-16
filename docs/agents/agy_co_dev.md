@@ -17,7 +17,7 @@ A2A agent on `127.0.0.1:9014` (`examples/run_agy_co_developer.py`, started by la
 ## Good tasks
 
 - Multi-file edits, refactors, test writing, repo investigation across projects under `~/WorkSpace`.
-- Put the target repo path in the message (e.g. `Repo: /Users/chanwit/WorkSpace/AI/mcp-a2a-bridge`), since the working dir is the whole workspace.
+- Put the target repo path in the message (e.g. `Repo: <repo>`), since the working dir is the whole workspace.
 
 ## Cautions
 

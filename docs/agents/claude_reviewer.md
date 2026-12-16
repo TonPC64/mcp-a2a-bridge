@@ -10,7 +10,7 @@ A2A agent on `127.0.0.1:9011` (`examples/run_claude_reviewer.py`, launchd `com.c
 | Working dir | `/Users/chanwit/WorkSpace` (`--add-dir` the same) |
 | Tools | `Read` only when a PR was preflighted, otherwise `Read,Bash`; permissions skipped (`--dangerously-skip-permissions`) |
 | Limits | `--max-turns 12`, 15-minute timeout, heartbeat every 15 s |
-| Session | `--bare --no-session-persistence`: no memory between tasks |
+| Session | `--no-session-persistence`: no memory between tasks (no `--bare`, which would skip the login) |
 | Prompt | `You are a code reviewer. <your message>` plus the review budget below |
 
 ## PR preflight

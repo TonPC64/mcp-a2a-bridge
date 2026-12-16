@@ -17,14 +17,16 @@ function AgentFilter({ names, value, onChange }: { names: string[]; value: strin
 export default function App() {
   const [showJumpToTop, setShowJumpToTop] = useState(false);
   const [agentFilter, setAgentFilter] = useState("");
+  const [demoAgents, setDemoAgents] = useState(mockAgents);
   const useMockData = import.meta.env.VITE_USE_MOCK_DATA === "true";
-  const agents = useEventSource<{ agents: Agent[] }>("/api/agents/events", "agents", useMockData ? { agents: mockAgents } : undefined);
+  const agents = useEventSource<{ agents: Agent[] }>("/api/agents/events", "agents", useMockData ? { agents: demoAgents } : undefined);
   const tasks = useEventSource<{ tasks: TaskActivity[] }>("/api/tasks/events", "tasks", useMockData ? { tasks: mockTasks } : undefined);
   const reconnecting = Boolean(agents.error || tasks.error);
+  const agentItems = useMockData ? demoAgents : agents.data?.agents;
   const agentsLoading = agents.data === null && !agents.error;
   const tasksLoading = tasks.data === null && !tasks.error;
   const allTasks = tasks.data?.tasks ?? [];
-  const filterNames = [...new Set([...(agents.data?.agents ?? []).map((agent) => agent.name), ...allTasks.flatMap((task) => [task.agent, task.source, task.destination])])]
+  const filterNames = [...new Set([...(agentItems ?? []).map((agent) => agent.name), ...allTasks.flatMap((task) => [task.agent, task.source, task.destination])])]
     .filter((name): name is string => Boolean(name)).sort((a, b) => a.localeCompare(b));
   const visibleTasks = agentFilter ? allTasks.filter((task) => involves(task, agentFilter)) : allTasks;
   const filter = <AgentFilter names={filterNames} value={agentFilter} onChange={setAgentFilter} />;
@@ -53,10 +55,10 @@ export default function App() {
             <p className="eyebrow">Directory</p>
             <h2 id="agents-heading">Agents</h2>
           </div>
-          {agents.data && <span className="item-count">{agents.data.agents.length} configured</span>}
+          {agentItems && <span className="item-count">{agentItems.length} configured</span>}
         </div>
         {agents.error && <p className="error" role="alert">{agents.error}</p>}
-        {agentsLoading ? <p className="loading-state" role="status" aria-label="Loading agents">Loading agents<span aria-hidden="true">…</span></p> : agents.data && <AgentList agents={agents.data.agents} tasks={tasks.data?.tasks} />}
+        {agentsLoading ? <p className="loading-state" role="status" aria-label="Loading agents">Loading agents<span aria-hidden="true">…</span></p> : agentItems && <AgentList agents={agentItems} tasks={tasks.data?.tasks} onToggle={useMockData ? (name, enabled) => setDemoAgents((list) => list.map((agent) => agent.name === name ? { ...agent, enabled } : agent)) : undefined} />}
       </section>
 
       <section className="glass-panel" aria-labelledby="overview-heading" aria-busy={tasksLoading}>

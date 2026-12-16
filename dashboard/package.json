@@ -10,7 +10,8 @@
     "dev": "vite",
     "dev:mock": "VITE_USE_MOCK_DATA=true vite",
     "build": "tsc --noEmit && vite build",
-    "test": "vitest run"
+    "test": "vitest run",
+    "build:demo": "VITE_USE_MOCK_DATA=true VITE_BASE=${VITE_BASE:-/} vite build"
   },
   "dependencies": {
     "react": "^19.2.8",

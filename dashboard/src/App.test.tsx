@@ -80,6 +80,21 @@ describe("App", () => {
     expect(MockEventSource.instances).toHaveLength(0);
   });
 
+  it("toggles an agent locally in demo mode without calling the API", () => {
+    vi.stubEnv("VITE_USE_MOCK_DATA", "true");
+    vi.stubGlobal("EventSource", MockEventSource);
+    const fetchSpy = vi.fn();
+    vi.stubGlobal("fetch", fetchSpy);
+    render(<App />);
+
+    const toggle = screen.getByRole("switch", { name: "Code reviewer active" });
+    expect(toggle).toHaveAttribute("aria-checked", "true");
+    fireEvent.click(toggle);
+
+    expect(screen.getByRole("switch", { name: "Code reviewer active" })).toHaveAttribute("aria-checked", "false");
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
   it("filters task creation by local date and grouping, and updates status counts", async () => {
     vi.stubGlobal("EventSource", MockEventSource);
     render(<App />);

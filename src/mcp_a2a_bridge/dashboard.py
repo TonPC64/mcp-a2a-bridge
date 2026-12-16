@@ -93,6 +93,15 @@ def build_dashboard_app(
             )
         return RedirectResponse("/login", status_code=303)
 
+    @app.middleware("http")
+    async def revalidate_html(request: Request, call_next):
+        # Hashed /assets/* can be cached forever, but index.html must be re-checked
+        # or a browser keeps loading an old bundle after a rebuild.
+        response = await call_next(request)
+        if response.headers.get("content-type", "").startswith("text/html"):
+            response.headers["Cache-Control"] = "no-cache"
+        return response
+
     @app.get("/login", response_class=HTMLResponse)
     async def login_form():
         if not bearer_token:

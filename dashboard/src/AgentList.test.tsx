@@ -131,5 +131,17 @@ describe("AgentList", () => {
     expect(screen.getByRole("region", { name: "LLM Council" })).toHaveTextContent("llm_council");
     expect(screen.getByRole("region", { name: "Custom AI" })).toHaveTextContent("custom_bot");
     expect(screen.getByRole("region", { name: "Other" })).toHaveTextContent("mystery");
+
+    const titles = screen.getAllByRole("region").map((el) => el.getAttribute("aria-labelledby"));
+    expect(titles[0]).toBe("agent-group-claude");
+    expect(titles.slice(1)).toEqual([
+      "agent-group-antigravity",
+      "agent-group-codex",
+      "agent-group-copilot",
+      "agent-group-custom-ai",
+      "agent-group-hermes",
+      "agent-group-llm-council",
+      "agent-group-other",
+    ]);
   });
 });

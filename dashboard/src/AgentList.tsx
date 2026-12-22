@@ -54,7 +54,9 @@ function groupAgentsByProvider(agents: Agent[]): Array<{ provider: string; agent
     if (list) list.push(agent);
     else grouped.set(provider, [agent]);
   }
-  return [...grouped.entries()].map(([provider, items]) => ({ provider, agents: items }));
+  return [...grouped.entries()]
+    .map(([provider, items]) => ({ provider, agents: items }))
+    .sort((a, b) => b.agents.length - a.agents.length || a.provider.localeCompare(b.provider));
 }
 
 export function AgentList({ agents, tasks = [], onToggle }: { agents: Agent[]; tasks?: TaskActivity[]; onToggle?: (name: string, enabled: boolean) => void }) {

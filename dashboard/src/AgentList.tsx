@@ -46,7 +46,7 @@ export function resolveProvider(agent: Agent): string {
   return "Other";
 }
 
-function groupAgentsByProvider(agents: Agent[]): Array<{ provider: string; agents: Agent[] }> {
+function sortAgentsByProvider(agents: Agent[]): Agent[] {
   const grouped = new Map<string, Agent[]>();
   for (const agent of agents) {
     const provider = resolveProvider(agent);
@@ -55,8 +55,8 @@ function groupAgentsByProvider(agents: Agent[]): Array<{ provider: string; agent
     else grouped.set(provider, [agent]);
   }
   return [...grouped.entries()]
-    .map(([provider, items]) => ({ provider, agents: items }))
-    .sort((a, b) => b.agents.length - a.agents.length || a.provider.localeCompare(b.provider));
+    .sort(([provA, a], [provB, b]) => b.length - a.length || provA.localeCompare(provB))
+    .flatMap(([, items]) => items);
 }
 
 export function AgentList({ agents, tasks = [], onToggle }: { agents: Agent[]; tasks?: TaskActivity[]; onToggle?: (name: string, enabled: boolean) => void }) {
@@ -64,32 +64,19 @@ export function AgentList({ agents, tasks = [], onToggle }: { agents: Agent[]; t
     return <p className="empty-state" role="status">No agents configured yet.</p>;
   }
 
-  const groups = groupAgentsByProvider(agents);
+  const ordered = sortAgentsByProvider(agents);
   const toggleHandler = onToggle ?? setEnabled;
 
   return (
-    <div className="agent-groups">
-      {groups.map(({ provider, agents: groupAgents }) => {
-        const headingId = `agent-group-${provider.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
-        return (
-          <section className="agent-group" aria-labelledby={headingId} key={provider}>
-            <div className="agent-group-header">
-              <h3 className="agent-group-title" id={headingId}>{provider}</h3>
-              <span className="agent-group-count">{groupAgents.length}</span>
-            </div>
-            <div className="agent-grid agent-grid-compact">
-              {groupAgents.map((agent) => (
-                <AgentCard
-                  agent={agent}
-                  onToggle={toggleHandler}
-                  key={agent.name}
-                  taskCount={tasks.filter((task) => (task.destination ?? task.source ?? task.agent) === agent.name).length}
-                />
-              ))}
-            </div>
-          </section>
-        );
-      })}
+    <div className="agent-grid agent-grid-compact">
+      {ordered.map((agent) => (
+        <AgentCard
+          agent={agent}
+          onToggle={toggleHandler}
+          key={agent.name}
+          taskCount={tasks.filter((task) => (task.destination ?? task.source ?? task.agent) === agent.name).length}
+        />
+      ))}
     </div>
   );
 }

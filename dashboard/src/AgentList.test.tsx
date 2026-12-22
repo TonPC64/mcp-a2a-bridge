@@ -107,7 +107,7 @@ describe("AgentList", () => {
     expect(screen.queryByRole("dialog", { name: "planner details" })).not.toBeInTheDocument();
   });
 
-  it("groups agents by explicit provider and infers provider from name otherwise", () => {
+  it("orders agents grouped by provider without extra provider labels", () => {
     const agents: Agent[] = [
       { name: "hermes", configured_url: "", reachable: true },
       { name: "claude_reviewer", configured_url: "", reachable: true },
@@ -121,27 +121,18 @@ describe("AgentList", () => {
     ];
     render(<AgentList agents={agents} />);
 
-    expect(screen.getByRole("region", { name: "Claude" })).toHaveTextContent("2");
-    expect(screen.getByRole("region", { name: "Claude" })).toHaveTextContent("claude_reviewer");
-    expect(screen.getByRole("region", { name: "Claude" })).toHaveTextContent("claude_planner");
-    expect(screen.getByRole("region", { name: "Hermes" })).toHaveTextContent("hermes");
-    expect(screen.getByRole("region", { name: "Codex" })).toHaveTextContent("codex_co_dev");
-    expect(screen.getByRole("region", { name: "Copilot" })).toHaveTextContent("copilot_main_dev");
-    expect(screen.getByRole("region", { name: "Antigravity" })).toHaveTextContent("agy_co_dev");
-    expect(screen.getByRole("region", { name: "LLM Council" })).toHaveTextContent("llm_council");
-    expect(screen.getByRole("region", { name: "Custom AI" })).toHaveTextContent("custom_bot");
-    expect(screen.getByRole("region", { name: "Other" })).toHaveTextContent("mystery");
-
-    const titles = screen.getAllByRole("region").map((el) => el.getAttribute("aria-labelledby"));
-    expect(titles[0]).toBe("agent-group-claude");
-    expect(titles.slice(1)).toEqual([
-      "agent-group-antigravity",
-      "agent-group-codex",
-      "agent-group-copilot",
-      "agent-group-custom-ai",
-      "agent-group-hermes",
-      "agent-group-llm-council",
-      "agent-group-other",
+    expect(screen.queryByRole("region")).not.toBeInTheDocument();
+    const names = screen.getAllByRole("article").map((el) => el.querySelector("h3")?.textContent);
+    expect(names).toEqual([
+      "claude_reviewer",
+      "claude_planner",
+      "agy_co_dev",
+      "codex_co_dev",
+      "copilot_main_dev",
+      "custom_bot",
+      "hermes",
+      "llm_council",
+      "mystery",
     ]);
   });
 });

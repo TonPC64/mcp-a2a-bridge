@@ -17,7 +17,7 @@ Use this workflow when running `examples/run_llm_council_agent.py` to expose a l
 
 ## Prerequisites
 
-- `mcp-a2a-bridge` installed (`uv pip install -e ".[dashboard]"` or `uv pip install -e .` with `fastapi`, `uvicorn`, `httpx`, and `a2a-sdk[http-server]`)
+- `a2a-mcp-bridge` installed (`uv pip install -e ".[dashboard]"` or `uv pip install -e .` with `fastapi`, `uvicorn`, `httpx`, and `a2a-sdk[http-server]`)
 - A running local LLM Council backend (default `http://127.0.0.1:8001`)
 
 ## Procedure

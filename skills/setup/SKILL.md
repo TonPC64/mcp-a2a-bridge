@@ -23,7 +23,7 @@ Use this workflow when installing or starting this project. Choose MCP-only unle
 
 ## Procedure
 
-1. Clone the GitHub repository and enter it.
+1. Install from PyPI (`uvx a2a-mcp-bridge` or `uv tool install a2a-mcp-bridge`; dashboard: `uvx --from 'a2a-mcp-bridge[dashboard]' a2a-mcp-bridge-dashboard`), or clone the GitHub repository and enter it.
 2. Create the environment and choose one profile:
    - MCP-only: `uv venv --python 3.11` then `uv pip install -e .`.
    - MCP + dashboard: `uv venv --python 3.11` then `uv pip install -e ".[dashboard]"`.

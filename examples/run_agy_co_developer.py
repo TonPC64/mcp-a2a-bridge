@@ -49,6 +49,7 @@ def _resolve_agy_bin() -> str | None:
 
 
 AGY_BIN = _resolve_agy_bin()
+AGY_MODEL = "gemini-helium-high"
 AGY_TIMEOUT_SECONDS = 600
 HEARTBEAT_SECONDS = 15
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -72,6 +73,24 @@ def split_cwd(prompt: str, default: Path) -> tuple[Path, str, str | None]:
     if not cwd.is_dir():
         return default, prompt, f"cwd {cwd} is not a directory"
     return cwd, rest.lstrip(), None
+
+
+def build_command(prompt: str) -> list[str]:
+    """Build the Agy CLI command with the model pinned for this A2A agent."""
+    if AGY_BIN is None:
+        raise RuntimeError("Antigravity CLI is unavailable")
+    return [
+        AGY_BIN,
+        "--output-format",
+        "text",
+        "--mode",
+        "auto",
+        "--model",
+        AGY_MODEL,
+        "--dangerously-skip-permissions",
+        "-p",
+        prompt,
+    ]
 
 
 def build_card(port: int) -> AgentCard:
@@ -158,16 +177,7 @@ class AgyExecutor(AgentExecutor):
         child_env["PATH"] = os.pathsep.join(
             [str(directory) for directory in _AGY_SEARCH_DIRS] + [child_env.get("PATH", "")]
         )
-        command = [
-            AGY_BIN,
-            "--output-format",
-            "text",
-            "--mode",
-            "auto",
-            "--dangerously-skip-permissions",
-            "-p",
-            prompt,
-        ]
+        command = build_command(prompt)
         process = None
         communicate_task = None
         try:

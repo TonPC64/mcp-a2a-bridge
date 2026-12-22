@@ -6,7 +6,7 @@
   <string>com.example.a2a-bridge-dashboard</string>
   <key>ProgramArguments</key>
   <array>
-    <string>__REPO__/.venv/bin/mcp-a2a-bridge-dashboard</string>
+    <string>__REPO__/.venv/bin/a2a-mcp-bridge-dashboard</string>
   </array>
   <key>WorkingDirectory</key>
   <string>__REPO__</string>

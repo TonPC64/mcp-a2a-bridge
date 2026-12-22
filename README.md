@@ -44,18 +44,18 @@ latest Node.js 24 release.
 
 ### Install from PyPI
 
-The PyPI distribution is named `a2a-mcp-bridge`, while the commands keep the `mcp-a2a-bridge` name.
+The PyPI package and CLI commands both use the `a2a-mcp-bridge` name (`mcp-a2a-bridge` and `mcp-a2a-bridge-dashboard` remain as compatibility aliases).
 
 ```bash
-uvx --from a2a-mcp-bridge mcp-a2a-bridge
+uvx a2a-mcp-bridge
 uv tool install a2a-mcp-bridge
-claude mcp add a2a -- uvx --from a2a-mcp-bridge mcp-a2a-bridge
+claude mcp add a2a -- uvx a2a-mcp-bridge
 ```
 
 The dashboard needs the extra:
 
 ```bash
-uvx --from 'a2a-mcp-bridge[dashboard]' mcp-a2a-bridge-dashboard
+uvx --from 'a2a-mcp-bridge[dashboard]' a2a-mcp-bridge-dashboard
 ```
 
 ### MCP only
@@ -127,7 +127,7 @@ writes to the resolved registry file.
 Each host should start the same local checkout command:
 
 ```text
-uv run --directory /absolute/path/to/mcp-a2a-bridge mcp-a2a-bridge
+uv run --directory /absolute/path/to/mcp-a2a-bridge a2a-mcp-bridge
 ```
 
 This uses the editable installation created above. Configure the host with
@@ -145,7 +145,7 @@ the following portable path placeholder.
         "run",
         "--directory",
         "/absolute/path/to/mcp-a2a-bridge",
-        "mcp-a2a-bridge"
+        "a2a-mcp-bridge"
       ]
     }
   }
@@ -155,7 +155,7 @@ the following portable path placeholder.
 **Claude Code:**
 
 ```bash
-claude mcp add a2a -- uv run --directory /absolute/path/to/mcp-a2a-bridge mcp-a2a-bridge
+claude mcp add a2a -- uv run --directory /absolute/path/to/mcp-a2a-bridge a2a-mcp-bridge
 ```
 
 **Codex** — add this to `~/.codex/config.toml`:
@@ -163,14 +163,14 @@ claude mcp add a2a -- uv run --directory /absolute/path/to/mcp-a2a-bridge mcp-a2
 ```toml
 [mcp_servers.a2a]
 command = "uv"
-args = ["run", "--directory", "/absolute/path/to/mcp-a2a-bridge", "mcp-a2a-bridge"]
+args = ["run", "--directory", "/absolute/path/to/mcp-a2a-bridge", "a2a-mcp-bridge"]
 ```
 
 **Hermes:** use its MCP server registration UI or command, choose a `stdio`
 server, and supply the command `uv` with these arguments:
 
 ```text
-run --directory /absolute/path/to/mcp-a2a-bridge mcp-a2a-bridge
+run --directory /absolute/path/to/mcp-a2a-bridge a2a-mcp-bridge
 ```
 
 Restart the host after registration, then call `a2a_list_agents` to confirm
@@ -225,7 +225,7 @@ cd /absolute/path/to/mcp-a2a-bridge
 uv sync --extra dashboard --locked
 npm --prefix dashboard ci
 npm --prefix dashboard run build
-uv run mcp-a2a-bridge-dashboard
+uv run a2a-mcp-bridge-dashboard
 ```
 
 It listens only on `127.0.0.1:9100` by default. Open
@@ -251,7 +251,7 @@ dashboard. Add this environment variable to the MCP server configuration (or
 when launching it manually):
 
 ```bash
-A2A_BRIDGE_DASHBOARD=1 uv run --directory /absolute/path/to/mcp-a2a-bridge mcp-a2a-bridge
+A2A_BRIDGE_DASHBOARD=1 uv run --directory /absolute/path/to/mcp-a2a-bridge a2a-mcp-bridge
 ```
 
 Bridge processes without that flag keep activity in memory and do not appear
@@ -283,7 +283,7 @@ TLS-terminating reverse proxy with its own network access controls:
 ```bash
 export A2A_BRIDGE_DASHBOARD_HOST=0.0.0.0
 export A2A_BRIDGE_DASHBOARD_TOKEN="$(openssl rand -hex 32)"
-uv run mcp-a2a-bridge-dashboard
+uv run a2a-mcp-bridge-dashboard
 ```
 
 When a token is set, dashboard HTML, static assets, API routes, and SSE routes

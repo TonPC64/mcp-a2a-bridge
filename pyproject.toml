@@ -1,6 +1,6 @@
 [project]
 name = "a2a-mcp-bridge"
-version = "0.1.3"
+version = "0.1.4"
 description = "MCP server that lets coding agents call remote A2A agents"
 readme = "README.md"
 license = "MIT"
@@ -27,6 +27,9 @@ Repository = "https://github.com/TonPC64/mcp-a2a-bridge"
 Issues = "https://github.com/TonPC64/mcp-a2a-bridge/issues"
 
 [project.scripts]
+a2a-mcp-bridge = "mcp_a2a_bridge.server:main"
+a2a-mcp-bridge-dashboard = "mcp_a2a_bridge.dashboard_service:main"
+# Legacy command aliases (kept for compatibility)
 mcp-a2a-bridge = "mcp_a2a_bridge.server:main"
 mcp-a2a-bridge-dashboard = "mcp_a2a_bridge.dashboard_service:main"
 

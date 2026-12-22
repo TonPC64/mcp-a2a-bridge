@@ -21,7 +21,7 @@ MCP-only (no dashboard runtime or Node/npm):
 ```bash
 uv venv --python 3.11
 uv pip install -e .
-uv run mcp-a2a-bridge
+uv run a2a-mcp-bridge
 ```
 
 MCP + dashboard:
@@ -31,7 +31,7 @@ uv venv --python 3.11
 uv pip install -e ".[dashboard]"
 npm --prefix dashboard ci
 npm --prefix dashboard run build
-uv run mcp-a2a-bridge-dashboard
+uv run a2a-mcp-bridge-dashboard
 ```
 
 Set `A2A_BRIDGE_DASHBOARD=1` on bridge processes whose activity should appear in the dashboard. The dashboard defaults to `127.0.0.1:9100`. A non-loopback bind without a token is for trusted LANs only; use a strong `A2A_BRIDGE_DASHBOARD_TOKEN`, TLS, and network controls for protected access. Never expose the dashboard directly to the public internet.

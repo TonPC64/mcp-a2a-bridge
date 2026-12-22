@@ -51,6 +51,8 @@ def resolved_agent_summary(item: ResolvedAgent) -> dict:
         "reachable": item.reachable,
         "enabled": item.entry.enabled,
     }
+    if item.entry.provider:
+        summary["provider"] = item.entry.provider
     if item.card is not None:
         summary.update(client.card_summary(item.card))
         summary["name"] = item.entry.name

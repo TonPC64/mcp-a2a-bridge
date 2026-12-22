@@ -24,6 +24,7 @@ class AgentEntry:
     headers: dict[str, str] = field(default_factory=dict)
     instructions_file: str | None = None  # AGENTS.md / prompt file shown on the dashboard
     enabled: bool = True  # False = listed on the dashboard but never contacted or used
+    provider: str | None = None  # Optional provider label for grouping on the dashboard
 
 
 @dataclass
@@ -84,6 +85,7 @@ def load_registry(path: Path) -> Registry:
             headers={str(k): str(v) for k, v in headers.items()},
             instructions_file=spec.get("instructions_file") or None,
             enabled=spec.get("enabled", True) is not False,
+            provider=(spec.get("provider") or "").strip() or None,
         )
 
     return Registry(path=path, agents=agents)

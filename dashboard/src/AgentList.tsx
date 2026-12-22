@@ -15,6 +15,7 @@ export interface Agent {
   configured_url: string;
   reachable: boolean;
   enabled?: boolean;
+  provider?: string;
   description?: string;
   version?: string;
   url?: string | null;
@@ -26,14 +27,67 @@ export interface Agent {
   instructions?: { path: string; text?: string; truncated?: boolean; error?: string };
 }
 
+const PROVIDER_PATTERNS: Array<[RegExp, string]> = [
+  [/\bclaude\b|^claude[_-]/i, "Claude"],
+  [/\bcodex\b|^codex[_-]/i, "Codex"],
+  [/\bcopilot\b|^copilot[_-]/i, "Copilot"],
+  [/^(agy|antigravity)([_-]|$)/i, "Antigravity"],
+  [/\bgemini\b|^gemini[_-]/i, "Gemini"],
+  [/\bhermes\b|^hermes[_-]/i, "Hermes"],
+  [/^llm[_-]?council([_-]|$)/i, "LLM Council"],
+];
+
+export function resolveProvider(agent: Agent): string {
+  const explicit = agent.provider?.trim();
+  if (explicit) return explicit;
+  for (const [pattern, label] of PROVIDER_PATTERNS) {
+    if (pattern.test(agent.name)) return label;
+  }
+  return "Other";
+}
+
+function groupAgentsByProvider(agents: Agent[]): Array<{ provider: string; agents: Agent[] }> {
+  const grouped = new Map<string, Agent[]>();
+  for (const agent of agents) {
+    const provider = resolveProvider(agent);
+    const list = grouped.get(provider);
+    if (list) list.push(agent);
+    else grouped.set(provider, [agent]);
+  }
+  return [...grouped.entries()].map(([provider, items]) => ({ provider, agents: items }));
+}
+
 export function AgentList({ agents, tasks = [], onToggle }: { agents: Agent[]; tasks?: TaskActivity[]; onToggle?: (name: string, enabled: boolean) => void }) {
   if (agents.length === 0) {
     return <p className="empty-state" role="status">No agents configured yet.</p>;
   }
 
+  const groups = groupAgentsByProvider(agents);
+  const toggleHandler = onToggle ?? setEnabled;
+
   return (
-    <div className="agent-grid agent-grid-compact">
-      {agents.map((agent) => <AgentCard agent={agent} onToggle={onToggle ?? setEnabled} key={agent.name} taskCount={tasks.filter((task) => (task.destination ?? task.source ?? task.agent) === agent.name).length} />)}
+    <div className="agent-groups">
+      {groups.map(({ provider, agents: groupAgents }) => {
+        const headingId = `agent-group-${provider.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+        return (
+          <section className="agent-group" aria-labelledby={headingId} key={provider}>
+            <div className="agent-group-header">
+              <h3 className="agent-group-title" id={headingId}>{provider}</h3>
+              <span className="agent-group-count">{groupAgents.length}</span>
+            </div>
+            <div className="agent-grid agent-grid-compact">
+              {groupAgents.map((agent) => (
+                <AgentCard
+                  agent={agent}
+                  onToggle={toggleHandler}
+                  key={agent.name}
+                  taskCount={tasks.filter((task) => (task.destination ?? task.source ?? task.agent) === agent.name).length}
+                />
+              ))}
+            </div>
+          </section>
+        );
+      })}
     </div>
   );
 }

@@ -106,4 +106,30 @@ describe("AgentList", () => {
     fireEvent.click(screen.getByRole("button", { name: "Close planner details" }));
     expect(screen.queryByRole("dialog", { name: "planner details" })).not.toBeInTheDocument();
   });
+
+  it("groups agents by explicit provider and infers provider from name otherwise", () => {
+    const agents: Agent[] = [
+      { name: "hermes", configured_url: "", reachable: true },
+      { name: "claude_reviewer", configured_url: "", reachable: true },
+      { name: "codex_co_dev", configured_url: "", reachable: true },
+      { name: "claude_planner", configured_url: "", reachable: true },
+      { name: "copilot_main_dev", configured_url: "", reachable: true },
+      { name: "agy_co_dev", configured_url: "", reachable: true },
+      { name: "llm_council", configured_url: "", reachable: true },
+      { name: "custom_bot", configured_url: "", reachable: true, provider: "Custom AI" },
+      { name: "mystery", configured_url: "", reachable: true },
+    ];
+    render(<AgentList agents={agents} />);
+
+    expect(screen.getByRole("region", { name: "Claude" })).toHaveTextContent("2");
+    expect(screen.getByRole("region", { name: "Claude" })).toHaveTextContent("claude_reviewer");
+    expect(screen.getByRole("region", { name: "Claude" })).toHaveTextContent("claude_planner");
+    expect(screen.getByRole("region", { name: "Hermes" })).toHaveTextContent("hermes");
+    expect(screen.getByRole("region", { name: "Codex" })).toHaveTextContent("codex_co_dev");
+    expect(screen.getByRole("region", { name: "Copilot" })).toHaveTextContent("copilot_main_dev");
+    expect(screen.getByRole("region", { name: "Antigravity" })).toHaveTextContent("agy_co_dev");
+    expect(screen.getByRole("region", { name: "LLM Council" })).toHaveTextContent("llm_council");
+    expect(screen.getByRole("region", { name: "Custom AI" })).toHaveTextContent("custom_bot");
+    expect(screen.getByRole("region", { name: "Other" })).toHaveTextContent("mystery");
+  });
 });

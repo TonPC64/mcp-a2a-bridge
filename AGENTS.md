@@ -4,6 +4,7 @@ This file is the fast-start guide for coding agents working on `mcp-a2a-bridge`.
 Read it before changing code, then read the relevant skill:
 
 - `skills/setup/SKILL.md` — install and run MCP-only or MCP + dashboard.
+- `skills/a2a-delegate/SKILL.md` — discover connected A2A agents and send tasks via MCP tools.
 - `skills/contribute/SKILL.md` — branch, test, security review, commit, and PR workflow.
 
 ## Project map

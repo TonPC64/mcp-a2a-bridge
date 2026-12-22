@@ -9,7 +9,8 @@ Repository: https://github.com/TonPC64/mcp-a2a-bridge
 Licensed under the [MIT License](LICENSE).
 
 For coding-agent instructions, start with [`AGENTS.md`](AGENTS.md), then
-use [`skills/setup/SKILL.md`](skills/setup/SKILL.md) for installation or
+use [`skills/setup/SKILL.md`](skills/setup/SKILL.md) for installation,
+[`skills/a2a-delegate/SKILL.md`](skills/a2a-delegate/SKILL.md) for delegating tasks to other A2A agents, or
 [`skills/contribute/SKILL.md`](skills/contribute/SKILL.md) for changes and PRs.
 
 ## Dashboard UI showcase

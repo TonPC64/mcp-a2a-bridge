@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
   <key>Label</key>
-  <string>com.chanwit.claude-co-dev</string>
+  <string>com.example.claude-co-dev</string>
   <key>ProgramArguments</key>
   <array>
     <string>__HOME__/WorkSpace/AI/mcp-a2a-bridge/.venv/bin/python3</string>

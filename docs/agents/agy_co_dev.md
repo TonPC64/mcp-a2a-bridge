@@ -1,6 +1,6 @@
 # agy_co_dev — Antigravity CLI co-developer
 
-A2A agent on `127.0.0.1:9014` (`examples/run_agy_co_developer.py`, started by launchd job `com.chanwit.agy-co-dev`; plist in `scripts/com.agy-co-dev.plist`). Wraps `agy -p` and returns its text output.
+A2A agent on `127.0.0.1:9014` (`examples/run_agy_co_developer.py`, started by launchd job `com.example.agy-co-dev`; plist in `scripts/com.agy-co-dev.plist`). Wraps `agy -p` and returns its text output.
 
 ## Runtime
 

@@ -1,6 +1,6 @@
 # claude_co_dev — Claude Code co-developer
 
-A2A agent on `127.0.0.1:9016` (`examples/run_claude_co_developer.py`, launchd `com.chanwit.claude-co-dev`). Wraps `claude -p` and returns its final answer.
+A2A agent on `127.0.0.1:9016` (`examples/run_claude_co_developer.py`, launchd `com.example.claude-co-dev`). Wraps `claude -p` and returns its final answer.
 
 ## Runtime
 

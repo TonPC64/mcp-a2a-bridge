@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Usage: scripts/install-launchagent.sh scripts/com.claude-planner.plist
-# Fills __HOME__ with your home dir, installs it as com.chanwit.<name>.plist's launchd label, and (re)starts it.
+# Fills __HOME__ with your home dir, installs it as com.example.<name>.plist's launchd label, and (re)starts it.
 set -euo pipefail
 src="${1:?usage: $0 <plist>}"
 label=$(/usr/libexec/PlistBuddy -c 'Print :Label' "$src")

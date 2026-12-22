@@ -1,6 +1,6 @@
 # claude_reviewer — Claude Code code reviewer
 
-A2A agent on `127.0.0.1:9011` (`examples/run_claude_reviewer.py`, launchd `com.chanwit.claude-reviewer`). Wraps `claude -p` and returns the review text.
+A2A agent on `127.0.0.1:9011` (`examples/run_claude_reviewer.py`, launchd `com.example.claude-reviewer`). Wraps `claude -p` and returns the review text.
 
 ## Runtime
 
